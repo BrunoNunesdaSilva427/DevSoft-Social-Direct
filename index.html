@@ -286,6 +286,9 @@ input,select,textarea{min-width:0}header b{min-width:0}#list,#msgs,#fd{overscrol
 }
 @media(max-height:500px) and (pointer:coarse){#comp textarea{min-height:44px;max-height:30dvh}}
 @media(max-width:360px){header{gap:4px;padding-inline:6px}#chh button{min-width:36px;padding-inline:4px}}
+.mx{flex:none;align-self:flex-end;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:50%;font-size:20px;line-height:1;background:var(--s2);color:var(--tx);border:1px solid var(--bd);position:sticky;top:0;z-index:4;margin:-6px -6px 0 0}
+.mxr{display:flex;justify-content:flex-end}
+#ep .mx{position:static;margin:0;width:34px;height:34px;min-width:34px;min-height:34px;font-size:17px}
 </style>
 </head>
 <body>
@@ -604,7 +607,7 @@ function onInvite(u,d){if(typeof d.cid!=='string'||call?.cid===d.cid||ring?.cid=
  if(!ch.mute){ringTone();ring.iv=setInterval(ringTone,2000)}ring.to=setTimeout(()=>endRing(1),50000)}
 function addReq(u,o){if(S.rej[u]||S.blocked[u])return;const had=S.req[u];if(!had&&Object.keys(S.req).length>=50)return;const r=S.req[u]??={ts:Date.now(),gu:{}};
  if(o.txt)r.txt=String(o.txt).slice(0,200);if(o.chat||o.call)r.chat=1;if(o.gu)r.gu[o.gu.g]=o.gu;save();if(!had){ding();notify({key:u},{txt:'📨 Novo pedido de contato'})}render()}
-let stImg='',MQ,bi=0,DIR={};const T='dsn-social-v1-7c2e/dir/',BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+let stImg='',MQL=[],mqBusy=0,DIR={};const T='dsn-social-v1-7c2e/dir/',BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const ctH=c=>[c.l&&`<p>📍 ${esc(c.l)}</p>`,c.t&&`<p>📞 ${esc(c.t)}</p>`,c.m&&`<p>✉️ ${esc(c.m)}</p>`,...c.s.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>/^https?:\/\/\S+$/i.test(x)?`<p>🌐 <a href="${esc(x)}" target="_blank" rel="noopener noreferrer" style="color:var(--ac2)">${esc(x)}</a></p>`:`<p>🌐 ${esc(x)}</p>`)].filter(Boolean).join('');
 function addC(u){const k=S.contacts[u]??={name:u},r=S.req[u];delete S.req[u];delete S.rej[u];if(!k.ok){k.ok=1;conns[u]?.open&&hello(conns[u])}if(r){Object.values(r.gu).forEach(d=>xin({u},d));op(u,{t:'okc'})}}
 const HK=()=>S.me.hid||{},ck=(k,t)=>`<label class="row hk"><input type="checkbox" data-h="${k}" ${HK()[k]?'checked':''}> 🙈 Ocultar ${t}</label>`;
@@ -619,15 +622,18 @@ function stview(u,i){const L=u==='me'?S.my:S.stv[u]||[],x=L[i];if(!x)return act.
  if(u!=='me'&&!x.seen){x.seen=1;if(conns[u]?.open)conns[u].send({t:'sseen',id:x.id});else x.sn=1;save();render()}
  const vs=Object.keys(x.seen||{}),rv=Object.entries(x.rx||{});
  modal(`<div class="stv" style="background:${esc(x.bg)}">${x.img?`<img src="${esc(x.img)}">`:''}<p>${esc(x.txt)}</p></div><small class="dim">${u==='me'?'Você':nmH(u)} · ${tm(x.ts)} · ${i+1}/${L.length} · visível até ${dt(x.exp||x.ts+864e5)}</small>${u==='me'?`<small class="dim">👁 ${vs.length}${vs.length?': '+esc(vs.map(dn).join(', ')):''}</small>${rv.length?`<small class="dim">${rv.map(([k,e])=>e+' '+nmH(k)).join(' · ')}</small>`:''}<button data-a="stdel" data-i="${i}">🗑 Apagar para todos</button>`:`<div class="row">${['❤️','😂','😮','😢','👏','🔥'].map(e=>`<button data-a="strx" data-u="${esc(u)}" data-i="${i}" data-e="${e}" class="${x.myrx===e?'on':''}">${e}</button>`).join('')}</div><div class="srp"><input id="strp" maxlength="500" placeholder="Responder ao story…" autocomplete="off"><button class="pri" data-a="strp" data-u="${esc(u)}" data-i="${i}">➤</button></div>`}<p id="er" class="er"></p><div class="row"><button data-a="stgo" data-u="${esc(u)}" data-i="${i+1}">Próximo ▸</button><button data-a="x">Fechar</button></div>`)}
-function dir(){if(MQ||typeof mqtt==='undefined')return;const q=MQ=mqtt.connect(BR[bi],{connectTimeout:6000,reconnectPeriod:0});
- q.on('connect',()=>{q.subscribe(T+'#');pubDir()});
- q.on('error',()=>{q.end(true);if(MQ===q){MQ=null;bi=(bi+1)%BR.length;setTimeout(dir,10000)}});
- q.on('close',()=>{if(MQ===q){MQ=null;setTimeout(dir,10000)}});
- q.on('message',(t,m)=>{const u=t.slice(T.length);if(!okU(u))return;if(!m.length){delete DIR[u];return}try{const d=JSON.parse(m.toString());if(d.u===u&&!modText([u,d.n,d.b].join(' ')))DIR[u]={u,n:String(d.n||'').slice(0,40),b:String(d.b||'').slice(0,200),a:String(d.a||'').length<=60000?okImg(d.a):''}}catch{}if($('#sq'))srch()})}
-function pubDir(){if(!MQ?.connected)return;const on=S.me.pub&&S.me.hu!=='c';if(!on&&!S.me.pubd)return;MQ.publish(T+ME(),on?JSON.stringify({u:ME(),n:HK().n?'':S.me.name,b:HK().b?'':S.me.bio,a:HK().a?'':okImg(S.me.av)}):'',{retain:true});S.me.pubd=on;save()}
+const mqUp=()=>MQL.some(c=>c.connected),mqPub=(t,m,o)=>MQL.forEach(c=>{try{c.connected&&c.publish(t,m,o)}catch{}});
+const mqS=()=>`<small class="dim" style="display:block;margin-top:6px;text-align:left">${mqUp()?'🟢 Diretório conectado · '+Object.keys(DIR).length+' perfil(is) público(s) carregado(s)':'⏳ Conectando ao diretório público…'}</small>`;
+function mqLoad(){return new Promise(ok=>{const L=['https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js','https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'];let i=0;const n=()=>{if(typeof mqtt!=='undefined')return ok(1);if(i>=L.length)return ok(0);const e=document.createElement('script');e.src=L[i++];e.onload=n;e.onerror=n;document.head.appendChild(e)};n()})}
+function mqMsg(t,m){const u=t.slice(T.length);if(!okU(u))return;if(!m.length){delete DIR[u];if($('#sq'))srch();return}try{const d=JSON.parse(m.toString());if(d.u===u&&!modText([u,d.n,d.b].join(' ')))DIR[u]={u,n:String(d.n||'').slice(0,40),b:String(d.b||'').slice(0,200),a:String(d.a||'').length<=60000?okImg(d.a):''}}catch{}if($('#sq'))srch()}
+function mqConn(url){const q=mqtt.connect(url,{connectTimeout:8000,reconnectPeriod:5000,keepalive:30});MQL.push(q);
+ q.on('connect',()=>{q.subscribe(T+'#');pubDir();if($('#sq'))srch()});q.on('close',()=>{if($('#sq'))srch()});q.on('error',()=>{});q.on('message',mqMsg)}
+function dir(){if(mqBusy)return;mqBusy=1;mqLoad().then(ok=>{if(!ok){if($('#sq'))srch();setTimeout(()=>{mqBusy=0;dir()},15000);return}BR.forEach(mqConn);setInterval(pubDir,6e5)})}
+function pubDir(){if(!mqUp())return;const on=S.me.pub&&S.me.hu!=='c';if(!on&&!S.me.pubd)return;mqPub(T+ME(),on?JSON.stringify({u:ME(),n:HK().n?'':S.me.name,b:HK().b?'':S.me.bio,a:HK().a?'':okImg(S.me.av)}):'',{retain:true});const f=on||MQL.every(c=>c.connected);if(f&&S.me.pubd!==on){S.me.pubd=on;save()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S?.me)pubDir()});
 const PH={};
 function srch(){const q=$('#sq').value.trim().toLowerCase(),r=Object.values(DIR).filter(d=>q&&d.u!==ME()&&!S.blocked[d.u]&&(d.u.includes(q)||d.n.toLowerCase().includes(q)||d.b.toLowerCase().includes(q))).slice(0,20);
- put($('#sr'),!q?'Digite para buscar':r.map(d=>`<div class="it" style="cursor:default">${av(PH[d.a]===1?d.a:'',d.n||d.u)}<div><b>${esc(d.n||d.u)}</b><small>@${esc(d.u)}${d.b?' · '+esc(d.b):''}</small></div><button data-a="addu" data-u="${esc(d.u)}">＋</button></div>`).join('')||'Nenhum perfil público encontrado. Perfis privados só por usuário exato.');
+ put($('#sr'),(!q?'Digite para buscar':r.map(d=>`<div class="it" style="cursor:default">${av(PH[d.a]===1?d.a:'',d.n||d.u)}<div><b>${esc(d.n||d.u)}</b><small>@${esc(d.u)}${d.b?' · '+esc(d.b):''}</small></div><button data-a="addu" data-u="${esc(d.u)}">＋</button></div>`).join('')||'Nenhum perfil público encontrado. Perfis privados só por usuário exato.')+mqS());
  r.forEach(({a})=>{if(!a||PH[a]!==undefined)return;PH[a]=0;modImg(a).then(x=>{if(x?.s==='hold'){delete PH[a];return}PH[a]=x?2:1;if($('#sq'))srch()},()=>{delete PH[a]})})}
 let rpl,edt,PV={},TY={},EM={},lastTy=0,HASH=new URLSearchParams(location.hash.slice(1));
 const rpc=r=>r&&typeof r==='object'&&typeof r.id==='string'&&okU(String(r.from))?{id:r.id.slice(0,40),from:r.from,t:String(r.t||'').slice(0,80)}:0,tmc=v=>(v=+v)>=5000&&v<=2592e6?v:0;
@@ -677,7 +683,7 @@ function emo2(){if(EMC)return EMC;const R=[['😀','Rostos',[[0x1F600,0x1F64F],[
 const SKM=['','\u{1F3FB}','\u{1F3FC}','\u{1F3FD}','\u{1F3FE}','\u{1F3FF}'];
 function emRem(e){const r=(S.me.emr||[]).filter(x=>x!==e);r.unshift(e);S.me.emr=r.slice(0,32);save()}
 function emRender(el,i){const R=S.me.emr||[],L=[['🕘','Recentes',R],...emo2()];if(!(i>=0&&i<L.length))i=R.length?0:1;const sk=S.me.skin||0,tn=e=>i>0&&sk&&/\p{Emoji_Modifier_Base}/u.test(e)?e.replace(/️/g,'')+SKM[sk]:e;
- el.innerHTML=`<div class="row" style="flex-wrap:nowrap;overflow-x:auto">${L.map((x,j)=>`<button data-a="emt" data-i="${j}" class="${j===i?'on':''}" title="${x[1]}">${x[0]}</button>`).join('')}</div><div class="row" style="flex-wrap:nowrap;overflow-x:auto;align-items:center"><small class="dim">Tom de pele</small>${SKM.map((m,k)=>`<button data-a="emsk" data-k="${k}" class="${k===sk?'on':''}" title="Tom de pele ${k}">✋${m}</button>`).join('')}</div>${i===0&&!R.length?'<p class="dim" style="padding:12px;text-align:center">Os emojis que você usar aparecem aqui.</p>':`<div class="eg">${L[i][2].map(e=>{e=tn(e);return`<button data-a="emo" data-e="${e}">${e}</button>`}).join('')}</div>`}`;el.dataset.i=i}
+ el.innerHTML=`${el.id==='ep'?'<div class="mxr"><button class="mx" data-a="emj" title="Fechar emojis" aria-label="Fechar emojis">✕</button></div>':''}<div class="row" style="flex-wrap:nowrap;overflow-x:auto">${L.map((x,j)=>`<button data-a="emt" data-i="${j}" class="${j===i?'on':''}" title="${x[1]}">${x[0]}</button>`).join('')}</div><div class="row" style="flex-wrap:nowrap;overflow-x:auto;align-items:center"><small class="dim">Tom de pele</small>${SKM.map((m,k)=>`<button data-a="emsk" data-k="${k}" class="${k===sk?'on':''}" title="Tom de pele ${k}">✋${m}</button>`).join('')}</div>${i===0&&!R.length?'<p class="dim" style="padding:12px;text-align:center">Os emojis que você usar aparecem aqui.</p>':`<div class="eg">${L[i][2].map(e=>{e=tn(e);return`<button data-a="emo" data-e="${e}">${e}</button>`}).join('')}</div>`}`;el.dataset.i=i}
 function cvid(){let e=$('#cv');const L={};if(call){for(const u in call.rv)if(call.rs[u]?.on??call.v)L[u]=call.rv[u];const own=call.v&&out();if(own)L.self=own}
  if(!Object.keys(L).length){e?.remove();return}if(!e){e=document.createElement('div');e.id='cv';document.body.appendChild(e)}
  [...e.children].forEach(v=>L[v.id.slice(2)]||v.remove());for(const u in L)vtile(u,L[u])}
@@ -754,7 +760,7 @@ function render(){if(!S||!$('#list'))return;fdraw();cbar();sbar();
  msBar(ch);if(h!==box._h){const low=(!SRQ&&box.scrollHeight-box.scrollTop-box.clientHeight<80)||shown!==cur;box.innerHTML=box._h=h;if(low)box.scrollTop=box.scrollHeight;shown=cur}markRead(ch)}
 function csReset(){SRQ='';SRI=[];SRX=0;PNI=0;const e=$('#cs');if(e)e.hidden=true}
 function openChat(k){if(cur!==k){csReset();tools(false)}cur=k;S.chats[k].unread=0;$('.app').classList.add('open');if(matchMedia('(max-width:720px)').matches&&history.state?.c!==1)history.pushState({c:1},'');render();save()}
-function modal(h,lock){lockM=!!lock;$('#mo').innerHTML=`<div class="md">${h}</div>`;$('#mo').hidden=false}
+function modal(h,lock){lockM=!!lock;$('#mo').innerHTML=`<div class="md">${lock?'':'<button class="mx" data-a="x" title="Fechar" aria-label="Fechar">✕</button>'}${h}</div>`;$('#mo').hidden=false}
 function pick(f,max,cb,fail){const r=new FileReader();r.onload=()=>{const i=new Image();i.onerror=()=>fail?fail():warn('Não foi possível ler esta imagem.');i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};i.src=r.result};r.readAsDataURL(f)}
 const pv=()=>{fit();$('#pv').innerHTML=edt?`<span>✏ Editando mensagem</span><button data-a="pvx">✕</button>`:rpl&&!pend&&!pendF?`<span>↩ ${esc(rpl.t)}</span><button data-a="pvx">✕</button>`:pend?`<img src="${pend}"><button data-a="pvx">✕</button>`:pendF?`<span>${ic(pendF.type)} ${esc(pendF.name)} · ${fmt(pendF.size)}${/^image\//.test(pendF.type)?' (original)':''}</span><button data-a="pvx">✕</button>`:''};
 async function send1(){const ch=S.chats[cur];if(!ch)return;const txt=$('#in').value.trim(),at=$('#at').value?new Date($('#at').value).getTime():0;if(!txt&&!pend&&!pendF)return;if(ch.sv&&(pend||pendF)){pend='';pendF=null;pv();return warn('Mensagens salvas aceita só texto.')}
@@ -766,6 +772,9 @@ const send=async()=>{if(sb)return;tools(false);if(dses)dses.live=0;if(rec){rec.o
 let rec,mr,mrT,mrS,mrX;
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const rbtn=(a,on,t)=>{const b=$(`[data-a=${a}]`);if(b){b.classList.toggle('on',on);if(t)b.textContent=t}};
+async function toWav(blob){const buf=await ctx().decodeAudioData(await blob.arrayBuffer()),sr=16000,oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*sr)),sr),src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();const d=(await oc.startRendering()).getChannelData(0),o=new ArrayBuffer(44+d.length*2),v=new DataView(o),w=(f,t)=>{for(let i=0;i<t.length;i++)v.setUint8(f+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,d.length*2,true);
+ for(let i=0;i<d.length;i++){const x=Math.max(-1,Math.min(1,d[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([o],{type:'audio/wav'})}
 async function recStart(){
  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined')return warn('Seu aplicativo não suporta gravação de áudio.');
  let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch{return warn('Não foi possível usar o microfone. Verifique a permissão do aplicativo.')}
@@ -773,8 +782,8 @@ async function recStart(){
  mr=new MediaRecorder(s,mt?{mimeType:mt}:{});mrX=0;mrS=Date.now();
  mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
  mr.onstop=async()=>{clearInterval(mrT);s.getTracks().forEach(t=>t.stop());const x=mrX;mr=null;rbtn('rec',false,'🎙');pv();if(x||!ch.length)return;
-  const type=ch[0].type||mt||'audio/webm',ext=/mp4/.test(type)?'m4a':/ogg/.test(type)?'ogg':'webm',d=new Date(),p=n=>String(n).padStart(2,'0');
-  pendF=new File(ch,`audio-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`,{type});pend='';pv();
+  let type=ch[0].type||mt||'audio/webm',ext=/mp4/.test(type)?'m4a':/ogg/.test(type)?'ogg':'webm',data=ch;const d=new Date(),p=n=>String(n).padStart(2,'0');$('#pv').innerHTML='<span>⏳ Preparando áudio…</span>';const wv=await toWav(new Blob(ch,{type})).catch(()=>null);if(wv){data=[wv];type='audio/wav';ext='wav'}
+  pendF=new File(data,`audio-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`,{type});pend='';pv();
   if(S.chats[rk]&&cur!==rk)openChat(rk);await send()};
  const tickR=()=>{const n=Math.round((Date.now()-mrS)/1000);typing('r');if(n>=600){mr?.stop();return}$('#pv').innerHTML=`<span>🔴 Gravando ${mmss(n)} · toque em ⏹ para enviar</span><button data-a="reccx" title="Cancelar gravação">✕</button>`};
  mr.start(1000);rbtn('rec',true,'⏹');tickR();mrT=setInterval(tickR,500)}
@@ -1025,7 +1034,7 @@ const act={reg,login,...ACT2,...ACT3,...ACT4,...ACT5,
   location.reload()},
  wipe0(){modal(`<h3>🗑 Apagar conta</h3><p>Apaga deste aplicativo a conta, as conversas e os anexos. Não dá para desfazer. Exporte um backup antes se quiser guardar algo.</p><input id="wpw" type="password" placeholder="senha"><p id="er2" class="er"></p><button class="pri" data-a="wipego">Apagar definitivamente</button><button data-a="x">Cancelar</button>`)},
  async wipego(){const salt=await idb('readonly','salt'),b=await idb('readonly','blob');try{await crypto.subtle.decrypt({name:'AES-GCM',iv:b.iv},await kdf($('#wpw').value,salt),b.d)}catch{$('#er2').textContent='Senha incorreta';return}
-  $('#er2').textContent='Apagando…';if(S.me.pubd){S.me.pub=false;dir();for(let i=0;i<60&&!MQ?.connected;i++)await sl(100);if(MQ?.connected){MQ.publish(T+ME(),'',{retain:true});await sl(500)}}await nuke()},
+  $('#er2').textContent='Apagando…';if(S.me.pubd){S.me.pub=false;dir();for(let i=0;i<60&&!mqUp();i++)await sl(100);if(mqUp()){mqPub(T+ME(),'',{retain:true});await sl(500)}}await nuke()},
  lock(){saveNow().then(()=>location.reload())},
  mnu(){const ch=S.chats[cur];if(!ch)return;modal(`<div class="mn"><button data-a="mute">${ch.mute?'🔔 Reativar som':'🔕 Silenciar conversa'}</button><button data-a="tmpm">⏳ Mensagens temporárias${ch.tmp?' ('+tl(ch.tmp)+')':''}</button>${ch.g?'':`<button data-a="hon">${ch.hideOn?'🟢 Mostrar que estou online nesta conversa':'⚪ Ocultar meu online nesta conversa'}</button>`}<button data-a="rrc1">${S.me.rr===false?'✓✓ Confirmação de leitura desligada nas Configurações':ch.noRR?'✓✓ Ativar confirmação de leitura nesta conversa':'✓ Desativar confirmação de leitura nesta conversa'}</button><button data-a="csrch">🔍 Buscar na conversa</button><button data-a="msst">☑ Selecionar mensagens</button><button data-a="tops">🗂 Tópicos arquivados</button><button data-a="pin1">${ch.pin?'📌 Desafixar conversa do topo':'📌 Fixar conversa no topo'}</button>${wpBtn('chat','🖼 Foto de fundo desta conversa')}${ch.wp?'<button data-a="wprc">Remover foto desta conversa</button>':''}<button data-a="expc">📤 Exportar conversa</button><button data-a="clr1">🧹 Limpar conversa</button>${arcBtn(ch)}${ch.g?'':`<button data-a="blk">${S.blocked[ch.key]?'✅ Desbloquear usuário':'🚫 Bloquear usuário'}</button>`}${ch.g?'':`<button data-a="sec" data-u="${esc(ch.key)}">🔐 Verificar segurança</button>`}<button data-a="info">👤 Ver perfil</button><button data-a="x">Fechar</button></div>`)},
  mute(){const ch=S.chats[cur];ch.mute=!ch.mute;save();act.x();render()},
@@ -1091,6 +1100,7 @@ Object.assign(act,{
  fdel(b){const p=S.feed[b.dataset.k];if(!p||!confirm('Apagar a publicação para todos?'))return;Object.keys(p.to).forEach(u=>op(u,{t:'fd',id:p.id}));delete S.feed[b.dataset.k];fsave()},
  fmu(b){S.fmute[b.dataset.u]=1;save();render()},fun(b){delete S.fmute[b.dataset.u];save();render()}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id==='fa')$('#fsl').hidden=t.value!=='sel';if(t.id!=='ff')return;const l=[...t.files].slice(0,4);FI=(await Promise.all(l.map(f=>new Promise(r=>pick(f,900,r,()=>r('')))))).filter(Boolean);$('#fpv').innerHTML=FI.map(i=>`<img src="${i}" style="height:48px;border-radius:6px">`).join('')});
+document.addEventListener('loadedmetadata',e=>{const a=e.target;if(a.tagName!=='AUDIO'||(a.duration!==Infinity&&a.duration<36e3))return;const f=()=>{a.removeEventListener('timeupdate',f);a.currentTime=0};a.addEventListener('timeupdate',f);a.currentTime=1e7},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&act[b.dataset.a]&&!(b.dataset.a==='mact'&&e.target.closest('a,audio,video,input,select')))act[b.dataset.a](b,e)});
 $('#mo').onclick=e=>{if(e.target.id==='mo'&&!lockM)act.x()};
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.closest('.auth'))$('.pri').click();else if(e.target.id==='in'&&!e.shiftKey){e.preventDefault();send()}else if(e.target.id==='csq'){e.preventDefault();act.csup()}else if(e.target.id==='strp'){e.preventDefault();$('[data-a=strp]').click()}});
@@ -1323,9 +1333,9 @@ function modOutHit(r,w,cl){
  warn('🚫 '+esc(MODL[r.c])+'. O conteúdo foi apagado e não foi enviado. Aviso '+S.strk.length+' de 3 em 24 horas; no terceiro, a conta é bloqueada.')}
 async function ban(r,w){if(!S||S.ban)return;S.ban={c:r.c,w:w||'',at:Date.now(),u:ME()};try{localStorage.setItem('dsn-ban',JSON.stringify(S.ban))}catch{}
  if(call)endCall();if(ring)endRing();act.x();clearInterval(tmr);
- if(S.me.pubd&&MQ?.connected){MQ.publish(T+ME(),'',{retain:true});S.me.pubd=false}S.me.pub=false;
+ if(S.me.pubd&&mqUp()){mqPub(T+ME(),'',{retain:true});S.me.pubd=false}S.me.pub=false;
  await saveNow();banScreen();
- setTimeout(()=>{Object.values(conns).forEach(c=>{try{c.close()}catch{}});try{P?.destroy()}catch{}try{MQ?.end(true)}catch{}},1500)}
+ setTimeout(()=>{Object.values(conns).forEach(c=>{try{c.close()}catch{}});try{P?.destroy()}catch{}try{MQL.forEach(q=>q.end(true))}catch{}},1500)}
 function banScreen(){const b=S?.ban||modLocalBan()||{};document.querySelectorAll('#cv').forEach(e=>e.remove());$('#cb').hidden=true;$('#fd')?.remove();
  $('#root').innerHTML=`<div class="auth"><h1>🚫 CONTA <span>BLOQUEADA</span></h1><p style="color:var(--br);font-size:19px">Sua conta foi bloqueada por violar as regras de uso.</p><p><b>Motivo:</b> ${esc(MODL[b.c]||'Conteúdo proibido')}</p>${b.w?`<p class="dim">Onde: ${esc(b.w)}</p>`:''}<p class="dim">${dt(b.at||Date.now())}</p><p class="dim">O conteúdo foi apagado. Nenhuma mensagem, story ou publicação pode ser enviada ou recebida com esta conta.</p><button data-a="wipe0">Apagar conta neste aplicativo</button><button data-a="lock">Sair</button></div>`}
 modBuild();
