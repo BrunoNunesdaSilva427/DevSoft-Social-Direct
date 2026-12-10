@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#020b18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>DevSoft Social Direct</title>
@@ -155,6 +158,17 @@ mark{background:#ffd54f;color:#000;border-radius:3px;padding:0 1px}
 .gm{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--bd);padding:4px 0}.gm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm .av{width:32px;height:32px;font-size:14px}.gm button{padding:2px 6px;font-size:16px}
 .srp{display:flex;gap:6px}.srp input{flex:1}
 #fd{position:fixed;inset:0;z-index:6;background:var(--s2);overflow:auto;color:var(--tx)}#fd header{position:sticky;top:0;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--s);border-bottom:1px solid var(--bd)}#fd header b{flex:1}.fp{max-width:560px;margin:10px auto;padding:12px;background:var(--s);border:1px solid var(--bd);border-radius:12px;overflow-wrap:anywhere;white-space:pre-wrap}.fp img{width:100%;max-height:420px;object-fit:contain;border-radius:8px;cursor:pointer}.fp .row{white-space:normal}
+.fp{padding:0;overflow:hidden;white-space:normal;box-shadow:0 2px 12px #0004}.fp.po-s{padding:12px}
+.po-h{display:flex;align-items:center;gap:10px;padding:12px 12px 8px}.po-h>div{flex:1;min-width:0}.po-h b{display:block;color:var(--br);line-height:1.15}.po-h small{display:block;font-size:14px}.po-h button{padding:4px 6px;font-size:17px}
+.po-t{padding:2px 14px 10px;white-space:pre-wrap;color:var(--br);font-size:18px;line-height:1.35}
+.po-g{display:grid;gap:2px;grid-template-columns:1fr 1fr}.po-g.u{grid-template-columns:1fr}.po-g img{width:100%;height:100%;max-height:none;aspect-ratio:1;object-fit:cover;border-radius:0!important;display:block}.po-g.u img{aspect-ratio:auto;max-height:480px;object-fit:contain;background:#0006}
+.po-n{display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:15px;color:var(--dim)}.po-n>span{cursor:pointer}.po-n .sp{flex:1}
+.po-a{display:flex;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}.po-a button{flex:1;font-size:16px;color:var(--tx);border-radius:0;padding:10px 4px}.po-a button.on{color:var(--ac2);font-weight:700}
+.po-c{display:flex;gap:8px;padding:8px 14px 0;align-items:flex-start}.po-c>div{background:var(--s2);border-radius:14px;padding:6px 12px;min-width:0;overflow-wrap:anywhere}.po-c b{color:var(--br);font-size:15px}.po-c small{margin-left:6px;font-size:12px}.po-c span{display:block;white-space:pre-wrap}.po-cl .po-c{padding:6px 0 0}
+.po-ca{width:30px;height:30px;font-size:14px}.fp img.av,.fp img.po-ca{max-height:none;border-radius:50%!important}.fp img.av{width:40px;height:40px}.fp img.po-ca{width:30px;height:30px}
+.po-m{padding:8px 14px 12px}.po-m button{font-size:15px;color:var(--dim);padding:2px 0;text-decoration:underline}
+.po-w{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}.po-cl{max-height:40vh;overflow:auto;padding-bottom:6px}
+.po-rx{display:flex;justify-content:space-around;flex-wrap:wrap}.po-rx button{font-size:30px;padding:4px 6px}.po-rx .on{background:var(--s2);border-radius:50%}
 [data-t=win8]{--bg:#180052;--s:#180052;--s2:#2e1a78;--bd:#3d2a8a;--ac:#00aba9;--ac2:#fff;--dim:#c3b9ee;--tx:#fff;--br:#fff;--me:#008a00;--on:#fff;--g:none;--er:#d93025;--ok:#128a4a;--f:'Segoe UI Variable','Segoe UI',Roboto,system-ui,sans-serif}
 [data-t=win10]{--bg:#f2f2f2;--s:#fff;--s2:#e6e6e6;--bd:#d6d6d6;--ac:#0078d4;--ac2:#005a9e;--dim:#666;--tx:#222;--br:#000;--me:#cce4f7;--on:#fff;--g:none;--er:#d93025;--ok:#128a4a;--f:'Segoe UI Variable','Segoe UI',Roboto,system-ui,sans-serif}
 [data-t=win11]{--bg:#f9f9f9;--s:#fff;--s2:#eef1f6;--bd:#e3e6ec;--ac:#005fb8;--ac2:#005fb8;--dim:#616975;--tx:#1b1b1b;--br:#111;--me:#d3e6fb;--on:#fff;--g:none;--er:#d93025;--ok:#128a4a;--f:'Segoe UI Variable','Segoe UI',Roboto,system-ui,sans-serif}
@@ -1093,30 +1107,43 @@ const act={reg,login,...ACT2,...ACT3,...ACT4,...ACT5,
  stgo(b){stview(b.dataset.u,+b.dataset.i)},
  stdel(b){const x=S.my[+b.dataset.i];if(x){Object.keys(x.to).forEach(u=>op(u,{t:'sdl',id:x.id}));S.my.splice(+b.dataset.i,1)}save();act.x();render()}};
 const F48=1728e5,fkey=(a,id)=>a+'|'+id,fimgs=a=>(Array.isArray(a)?a:[]).slice(0,4).map(okImg).filter(x=>x&&x.length<2e6),fcm=a=>(Array.isArray(a)?a:[]).slice(-100).map(c=>({id:String(c.id),u:String(c.u),t:String(c.t||'').slice(0,300),ts:+c.ts||0})).filter(c=>okU(c.u));
+const FRX=['❤️','👍','😂','😮','😢','🙏'],rxv=v=>FRX.includes(v)?v:'❤️',flk=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k])=>okU(k)).slice(0,300).map(([k,v])=>[k,rxv(v)]));
 function flushF(now){for(const p of Object.values(S.feed)){if(p.a!==ME()||p.exp<=now)continue;for(const d in p.to){const c=conns[d],k='f'+p.id+d;if(p.to[d]||!c?.open||sent[k]>now-20000)continue;sent[k]=now;c.send({t:'fp',p:{id:p.id,ts:p.ts,txt:p.txt,imgs:p.imgs,v:p.v,likes:p.likes,cm:p.cm}})}}}
 const fupd=p=>{for(const u in p.to)if(p.to[u])op(u,{t:'fu',id:p.id,likes:p.likes,cm:p.cm})};
-function fapply(p,u,d){if(d.t==='fl'){if(d.on)p.likes[u]=1;else delete p.likes[u]}else{const t=String(d.txt||'').trim().slice(0,300);if(!t||p.cm.length>=100||p.cm.some(c=>c.id===d.cid))return;p.cm.push({id:String(d.cid),u,t,ts:Date.now()})}fupd(p)}
+function fapply(p,u,d){if(d.t==='fl'){if(d.on)p.likes[u]=rxv(d.e);else delete p.likes[u]}else{const t=String(d.txt||'').trim().slice(0,300);if(!t||p.cm.length>=100||p.cm.some(c=>c.id===d.cid))return;p.cm.push({id:String(d.cid),u,t,ts:Date.now()})}fupd(p)}
 function fin2(u,c,d){const t=d.t;if(!['fp','fa','fu','fl','fm','fd'].includes(t))return;const id=String(d.p?.id||d.id),now=Date.now();
  if(t==='fa'){const p=S.feed[fkey(ME(),id)];if(p&&u in p.to&&d.v===p.v){p.to[u]=1;c.send({t:'fu',id,likes:p.likes,cm:p.cm})}}
  else if(t==='fl'||t==='fm'){const p=S.feed[fkey(ME(),id)];if(p&&u in p.to)fapply(p,u,d)}
  else if(isC(u)){const k=fkey(u,id),o=S.feed[k];
   if(t==='fd'){delete S.feed[k];S.fdel[k]=now+F48}
-  else if(t==='fu'){if(o){o.likes={...d.likes};o.cm=fcm(d.cm)}}
-  else if(d.p){const x=d.p,ts=Math.min(+x.ts||now,now),v=+x.v||1;if(!S.fdel[k]&&ts+F48>now){if(!o&&!S.fmute[u]&&!$('#fd'))S.fn=(S.fn||0)+1;S.feed[k]={id,a:u,ts:o?.ts||ts,exp:o?.exp||ts+F48,txt:String(x.txt||'').slice(0,2000),imgs:fimgs(x.imgs),v,ed:v>1,likes:{...x.likes},cm:fcm(x.cm)}}c.send({t:'fa',id,v})}}
+  else if(t==='fu'){if(o){o.likes=flk(d.likes);o.cm=fcm(d.cm)}}
+  else if(d.p){const x=d.p,ts=Math.min(+x.ts||now,now),v=+x.v||1;if(!S.fdel[k]&&ts+F48>now){if(!o&&!S.fmute[u]&&!$('#fd'))S.fn=(S.fn||0)+1;S.feed[k]={id,a:u,ts:o?.ts||ts,exp:o?.exp||ts+F48,txt:String(x.txt||'').slice(0,2000),imgs:fimgs(x.imgs),v,ed:v>1,likes:flk(x.likes),cm:fcm(x.cm)}}c.send({t:'fa',id,v})}}
  save();render();return 1}
+const fcmH=c=>{const me=c.u===ME();return`<div class="po-c">${av(me?S.me.av:S.contacts[c.u]?.av,me?S.me.name:dn(c.u),'av po-ca')}<div><b>${me?'Você':nmH(c.u)}</b><small class="dim">${dt(c.ts)}</small><span>${esc(c.t)}</span></div></div>`};
+function fpost(k,p,now){const me=p.a===ME(),m=Math.ceil((p.exp-now)/6e4),K=`data-k="${esc(k)}"`,mine=p.likes[ME()]?rxv(p.likes[ME()]):'',cn={};for(const u in p.likes){const e=rxv(p.likes[u]);cn[e]=(cn[e]||0)+1}
+ const n=Object.keys(p.likes).length,tp=Object.keys(cn).sort((a,b)=>cn[b]-cn[a]).slice(0,3).join(''),cm=p.cm.filter(c=>!S.blocked[c.u]),g=p.imgs.length?`<div class="po-g ${p.imgs.length===1?'u':''}">${p.imgs.map(i=>`<img src="${esc(i)}" data-a="zoom">`).join('')}</div>`:'';
+ return`<div class="fp"><div class="po-h">${av(me?S.me.av:S.contacts[p.a]?.av,me?S.me.name:dn(p.a))}<div><b>${me?'Você':nmH(p.a)}</b><small class="dim">${dt(p.ts)}${p.ed?' · editada':''} · expira em ${m>60?Math.floor(m/60)+' h':m+' min'}</small></div>${me?`<button data-a="fedit" ${K} title="Editar">✏</button><button data-a="fdel" ${K} title="Apagar">🗑</button>`:`<button data-a="fmu" data-u="${esc(p.a)}" title="Silenciar">🔇</button>`}</div>${p.txt?`<div class="po-t">${esc(p.txt)}</div>`:''}${g}${n||cm.length?`<div class="po-n">${n?`<span data-a="fwho" ${K}>${tp} ${n}</span>`:''}<span class="sp"></span>${cm.length?`<span data-a="fcom" ${K}>${cm.length} comentário${cm.length>1?'s':''}</span>`:''}</div>`:''}<div class="po-a"><button data-a="frx" ${K} class="${mine?'on':''}">${mine||'🤍'} ${mine?'Reagiu':'Reagir'}</button><button data-a="fcom" ${K}>💬 Comentar</button><button data-a="fsh" ${K}>↗ Compartilhar</button></div>${cm.slice(-3).map(fcmH).join('')}${cm.length>3?`<div class="po-m"><button data-a="fcom" ${K}>Ver todos os ${cm.length} comentários</button></div>`:'<div style="height:10px"></div>'}</div>`}
 function fdraw(){const b=$('#fbn');if(b)b.textContent=S.fn||'';const e=$('#fd');if(!e)return;const now=Date.now(),l=Object.entries(S.feed).filter(([,p])=>p.exp>now&&(p.a===ME()||isC(p.a)&&!S.fmute[p.a])).sort((a,b)=>b[1].ts-a[1].ts),mu=Object.keys(S.fmute);
- const h=`<header><button data-a="fclose">←</button><b>Feed · 48 horas</b><button class="pri" data-a="fnew">＋ Publicar</button></header>`+(l.map(([k,p])=>{const me=p.a===ME(),m=Math.ceil((p.exp-now)/6e4),n=Object.keys(p.likes).length,K=`data-k="${esc(k)}"`;
-  return`<div class="fp"><b>${me?'Você':nmH(p.a)}</b> <small class="dim">${dt(p.ts)}${p.ed?' · editada':''} · expira em ${m>60?Math.floor(m/60)+' h':m+' min'}</small><div>${esc(p.txt)}</div>${p.imgs.map(i=>`<img src="${esc(i)}" data-a="zoom">`).join('')}<div class="row"><button data-a="flike" ${K} class="${p.likes[ME()]?'on':''}">❤️ ${n||''}</button><button data-a="fcom" ${K}>💬 Comentar</button>${me?`<button data-a="fedit" ${K}>✏</button><button data-a="fdel" ${K}>🗑</button>`:`<button data-a="fmu" data-u="${esc(p.a)}">🔇 Silenciar</button>`}</div>${p.cm.filter(c=>!S.blocked[c.u]).map(c=>`<div><b>${c.u===ME()?'Você':nmH(c.u)}:</b> ${esc(c.t)}</div>`).join('')}</div>`}).join('')||'<p class="dim" style="text-align:center;padding:30px">Nada nas últimas 48 horas.</p>')+(mu.length?`<div class="fp">Silenciados: ${mu.map(u=>`<button data-a="fun" data-u="${esc(u)}">${nmH(u)} · reativar</button>`).join('')}</div>`:'');
+ const h=`<header><button data-a="fclose">←</button><b>Feed · 48 horas</b><button class="pri" data-a="fnew">＋ Publicar</button></header>`+(l.map(([k,p])=>{
+  return fpost(k,p,now)}).join('')||'<p class="dim" style="text-align:center;padding:30px">Nada nas últimas 48 horas.</p>')+(mu.length?`<div class="fp po-s">Silenciados: ${mu.map(u=>`<button data-a="fun" data-u="${esc(u)}">${nmH(u)} · reativar</button>`).join('')}</div>`:'');
  if(h!==e._h)e.innerHTML=e._h=h}
-let FI=[];const fsave=()=>{saveNow();flush();render()};
+let FI=[],FSK='';const fsave=()=>{saveNow();flush();render()};
 Object.assign(act,{
  fopen(){goBack();let e=$('#fd');if(!e){e=document.createElement('div');e.id='fd';document.body.appendChild(e)}S.fn=0;save();render()},fclose(){$('#fd')?.remove()},
  fnew(){FI=[];const cs=Object.keys(S.contacts).filter(isC);modal(`<h3>Nova publicação</h3><textarea id="ft" rows="4" maxlength="2000" placeholder="O que está acontecendo?"></textarea><label class="lnk">📷 Até 4 fotos<input type="file" id="ff" accept="image/*" multiple hidden></label><div id="fpv" class="row"></div><select id="fa"><option value="all">Todos os meus contatos</option><option value="sel">Contatos selecionados</option></select><div id="fsl" hidden>${cs.map(u=>`<label class="row"><input type="checkbox" class="fk" value="${esc(u)}" style="width:auto"> ${nmH(u)}</label>`).join('')}</div><p id="er2" class="er"></p><button class="pri" data-a="fpub">Publicar</button><button data-a="x">Cancelar</button>`)},
  async fpub(){const txt=$('#ft').value.trim(),to=$('#fa').value==='sel'?[...document.querySelectorAll('.fk:checked')].map(x=>x.value):Object.keys(S.contacts).filter(isC);
   if(!txt&&!FI.length)return $('#er2').textContent='Escreva algo ou escolha uma foto';if(!to.length)return $('#er2').textContent='Escolha ao menos um contato';
   $('#er2').textContent='🔍 Verificando conteúdo…';const mh=await modScan({t:[txt],i:FI});if(mh)return modOutHit(mh,'feed',()=>act.x());const id=uid(),ts=Date.now();S.feed[fkey(ME(),id)]={id,a:ME(),ts,exp:ts+F48,txt,imgs:FI,v:1,likes:{},cm:[],to:Object.fromEntries(to.map(u=>[u,0]))};act.x();fsave()},
- flike(b){const p=S.feed[b.dataset.k];if(!p)return;const d={t:'fl',id:p.id,on:p.likes[ME()]?0:1};if(p.a===ME())fapply(p,ME(),d);else{if(d.on)p.likes[ME()]=1;else delete p.likes[ME()];op(p.a,d)}fsave()},
- fcom(b){modal(`<h3>Comentar</h3><input id="fc" maxlength="300" placeholder="Seu comentário"><button class="pri" data-a="fsend" data-k="${esc(b.dataset.k)}">Enviar</button><button data-a="x">Cancelar</button>`)},
+ frx(b){const p=S.feed[b.dataset.k];if(!p)return;const k=esc(b.dataset.k),c=p.likes[ME()]?rxv(p.likes[ME()]):'';modal(`<h3>Reagir</h3><div class="po-rx">${FRX.map(e=>`<button data-a="frxs" data-k="${k}" data-e="${e}" class="${c===e?'on':''}">${e}</button>`).join('')}</div>${c?`<button data-a="frxs" data-k="${k}" data-e="">Remover reação</button>`:''}<button data-a="x">Fechar</button>`)},
+ frxs(b){const p=S.feed[b.dataset.k],e=b.dataset.e;if(!p)return act.x();const c=p.likes[ME()]?rxv(p.likes[ME()]):'',on=e&&e!==c?1:0,d={t:'fl',id:p.id,on,e};if(p.a===ME())fapply(p,ME(),d);else{if(on)p.likes[ME()]=e;else delete p.likes[ME()];op(p.a,d)}act.x();fsave()},
+ fwho(b){const p=S.feed[b.dataset.k];if(!p)return;modal(`<h3>Reações</h3><div class="po-cl">${Object.entries(p.likes).filter(([u])=>!S.blocked[u]).map(([u,v])=>`<div class="po-w"><span>${rxv(v)}</span><b>${u===ME()?'Você':nmH(u)}</b></div>`).join('')}</div><button data-a="x">Fechar</button>`)},
+ fsh(b){const p=S.feed[b.dataset.k];if(!p)return;FSK=b.dataset.k;const cs=Object.values(S.chats).filter(c=>!c.left&&!c.ad&&!c.sv&&(c.g||!S.blocked[c.key])).map(c=>[c.key,ttlH(c)]),ks=new Set(cs.map(x=>x[0]));Object.keys(S.contacts).filter(u=>isC(u)&&!ks.has(u)).forEach(u=>cs.push([u,nmH(u)]));
+  modal(`<h3>↗ Compartilhar com…</h3><div class="po-cl">${cs.map(([k,t])=>`<label class="row" style="align-items:center;border-bottom:1px solid var(--bd);padding:6px 0"><input type="checkbox" class="fsk" value="${esc(k)}" style="width:auto"> ${t}</label>`).join('')||'<p class="dim">Nenhuma conversa disponível.</p>'}</div><p id="er" class="er"></p><button class="pri" data-a="fshgo">Enviar</button><button data-a="x">Cancelar</button>`)},
+ fshgo(){const p=S.feed[FSK],ks=[...document.querySelectorAll('.fsk:checked')].map(x=>x.value).filter(k=>S.chats[k]||okU(k)&&isC(k));if(!p)return act.x();if(!ks.length)return err('Escolha ao menos uma conversa');
+  const t=(p.a===ME()?'📰 Minha publicação':'📰 Publicação de '+dn(p.a))+(p.txt?'\n\n'+p.txt:'')+(p.imgs.length>1?'\n\n📷 +'+(p.imgs.length-1)+' foto(s)':'');
+  for(const k of ks){const ch=S.chats[k]??={key:k,msgs:[]};post(ch,{txt:t,img:p.imgs[0]||'',tmp:ch.tmp||0})}
+  FSK='';saveNow();flush();act.x();render();warn('Publicação compartilhada ✓')},
+ fcom(b){const p=S.feed[b.dataset.k];if(!p)return;modal(`<h3>Comentários</h3><div class="po-cl">${p.cm.filter(c=>!S.blocked[c.u]).map(fcmH).join('')||'<p class="dim">Nenhum comentário ainda.</p>'}</div><input id="fc" maxlength="300" placeholder="Escreva um comentário"><button class="pri" data-a="fsend" data-k="${esc(b.dataset.k)}">Enviar</button><button data-a="x">Fechar</button>`)},
  async fsend(b){const p=S.feed[b.dataset.k],txt=$('#fc').value.trim();if(!p||!txt)return act.x();const mh=await modScan({t:[txt]});if(mh)return modOutHit(mh,'comentário',()=>act.x());const d={t:'fm',id:p.id,cid:uid(),txt};if(p.a===ME())fapply(p,ME(),d);else{p.cm.push({id:d.cid,u:ME(),t:txt,ts:Date.now()});op(p.a,d)}act.x();fsave()},
  fedit(b){const p=S.feed[b.dataset.k];if(p)modal(`<h3>Editar publicação</h3><textarea id="ft" rows="4" maxlength="2000">${esc(p.txt)}</textarea><button class="pri" data-a="fed2" data-k="${esc(b.dataset.k)}">Salvar</button><button data-a="x">Cancelar</button>`)},
  async fed2(b){const p=S.feed[b.dataset.k],t=$('#ft').value.trim(),mh=t?await modScan({t:[t]}):null;if(mh)return modOutHit(mh,'feed',()=>act.x());if(p&&(t||p.imgs.length)){p.txt=t;p.v++;p.ed=1;for(const u in p.to){p.to[u]=0;delete sent['f'+p.id+u]}}act.x();fsave()},
@@ -1362,6 +1389,7 @@ async function ban(r,w){if(!S||S.ban)return;S.ban={c:r.c,w:w||'',at:Date.now(),u
 function banScreen(){const b=S?.ban||modLocalBan()||{};document.querySelectorAll('#cv').forEach(e=>e.remove());$('#cb').hidden=true;$('#fd')?.remove();
  $('#root').innerHTML=`<div class="auth"><h1>🚫 CONTA <span>BLOQUEADA</span></h1><p style="color:var(--br);font-size:19px">Sua conta foi bloqueada por violar as regras de uso.</p><p><b>Motivo:</b> ${esc(MODL[b.c]||'Conteúdo proibido')}</p>${b.w?`<p class="dim">Onde: ${esc(b.w)}</p>`:''}<p class="dim">${dt(b.at||Date.now())}</p><p class="dim">O conteúdo foi apagado. Nenhuma mensagem, story ou publicação pode ser enviada ou recebida com esta conta.</p><button data-a="wipe0">Apagar conta neste aplicativo</button><button data-a="lock">Sair</button></div>`}
 modBuild();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 boot();
 </script>
 </body>
