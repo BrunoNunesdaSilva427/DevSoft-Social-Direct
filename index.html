@@ -396,6 +396,48 @@ textarea,[data-t] #comp textarea,.m,[data-t] .m,[data-t] .m.me,.md,.fp,.stv,#ep,
 .vwrap{position:relative;display:block;width:fit-content;max-width:100%}
 .vwrap video{margin-bottom:4px}
 .vexp{position:absolute;top:6px;right:6px;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%!important;background:#000a;color:#fff;font-size:17px;line-height:1}
+
+/* Painel de publicação (feed) — estilo rede social */
+.md.fm{width:min(94vw,680px);padding:20px 24px;gap:12px}
+.fm h3{font-size:21px;text-align:center;padding-bottom:10px;border-bottom:1px solid var(--bd)}
+.fm .fau{display:flex;align-items:center;gap:12px}
+.fm .fau b{display:block;color:var(--br);font-size:17px;margin-bottom:2px}
+.fm .fau select{width:auto;max-width:100%;font-size:14px;padding:4px 8px}
+.fm textarea{min-height:200px;font-size:20px;line-height:1.45;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;padding:4px 2px;resize:none}
+.fm .fpvw{display:flex;flex-wrap:wrap;gap:8px}.fm .fpvw:empty{display:none}
+.fm .fpi{height:84px;border-radius:10px!important;object-fit:cover}
+.fm .ftb{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px}
+.fm .ftb .lnk{cursor:pointer;font-size:16px}
+.fm .fact{display:flex;gap:10px;justify-content:flex-end}
+.fm .fact button{min-width:120px}
+@media(min-width:721px){
+ .md.fm{width:min(92vw,720px);max-height:90vh;padding:24px 28px}
+ .fm textarea{min-height:260px;font-size:22px}
+ .fm .fpi{height:150px}
+ .fm .fact .pri{min-width:140px}
+}
+@media(max-width:720px){.fm .fact button{flex:1}}
+/* Celular: painel quase do tamanho da tela, acompanha a orientação */
+@media(max-width:720px),(pointer:coarse) and (max-height:600px){
+ #mo:has(.md.fm){padding:0}
+ .md.fm{position:relative;width:calc(100vw - 16px);height:calc(100dvh - 16px);max-height:none;padding:14px 16px calc(14px + env(safe-area-inset-bottom));gap:10px}
+ .fm>.mx{position:absolute;top:8px;right:8px;margin:0;z-index:5}
+ .fm h3{font-size:19px;padding:2px 48px 8px}
+ .fm textarea{flex:1 1 auto;min-height:90px;font-size:19px;max-height:none}
+ .fm .fpvw{max-height:30%;overflow:auto}
+ .fm .fact{margin-top:auto}
+}
+@media(max-width:720px) and (orientation:landscape),(pointer:coarse) and (max-height:600px) and (orientation:landscape){
+ .md.fm{width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100dvh - 12px);padding:8px 14px;gap:6px}
+ .fm h3{font-size:16px;padding:0 44px 4px}
+ .fm .fau .av{width:34px;height:34px;font-size:15px}
+ .fm .fau b{font-size:15px;margin:0}
+ .fm textarea{min-height:44px;font-size:16px;line-height:1.35}
+ .fm .fpi{height:44px}
+ .fm .ftb{padding:6px 10px}
+ .fm .fact button{min-height:38px;padding-block:4px}
+}
+
 </style>
 </head>
 <body>
@@ -1280,7 +1322,7 @@ function frb(p){const{an,us,R,V,K,X,M,H,E,cn}=fstat(p),A=us.length,t0=p.ts,nm=a=
 let FI=[],FSK='';const fsave=()=>{saveNow();flush();render()};
 Object.assign(act,{
  fopen(){goBack();let e=$('#fd');if(!e){e=document.createElement('div');e.id='fd';document.body.appendChild(e)}S.fn=0;save();render()},fclose(){$('#fd')?.remove()},
- fnew(){FI=[];const cs=Object.keys(S.contacts).filter(isC);modal(`<h3>Nova publicação</h3><textarea id="ft" rows="4" maxlength="2000" placeholder="O que está acontecendo?"></textarea><label class="lnk">📷 Até 4 fotos<input type="file" id="ff" accept="image/*" multiple hidden></label><div id="fpv" class="row"></div><select id="fa"><option value="all">Todos os meus contatos</option><option value="sel">Contatos selecionados</option></select><div id="fsl" hidden>${cs.map(u=>`<label class="row"><input type="checkbox" class="fk" value="${esc(u)}" style="width:auto"> ${nmH(u)}</label>`).join('')}</div><p id="er2" class="er"></p><button class="pri" data-a="fpub">Publicar</button><button data-a="x">Cancelar</button>`)},
+ fnew(){FI=[];const cs=Object.keys(S.contacts).filter(isC);modal(`<h3>Criar publicação</h3><div class="fau">${av(S.me.av,S.me.name||ME())}<div><b>${esc(S.me.name||ME())}</b><select id="fa"><option value="all">👥 Todos os meus contatos</option><option value="sel">🔒 Contatos selecionados</option></select></div></div><textarea id="ft" rows="6" maxlength="2000" placeholder="O que você quer compartilhar?"></textarea><div id="fpv" class="fpvw"></div><div id="fsl" hidden>${cs.map(u=>`<label class="row"><input type="checkbox" class="fk" value="${esc(u)}" style="width:auto"> ${nmH(u)}</label>`).join('')}</div><div class="ftb"><label class="lnk" title="Adicionar fotos">📷 Adicionar fotos (até 4)<input type="file" id="ff" accept="image/*" multiple hidden></label></div><p id="er2" class="er"></p><div class="fact"><button data-a="x">Cancelar</button><button class="pri" data-a="fpub">Publicar</button></div>`);$('#mo .md').classList.add('fm');setTimeout(()=>$('#ft')?.focus(),50)},
  async fpub(){const txt=$('#ft').value.trim(),to=$('#fa').value==='sel'?[...document.querySelectorAll('.fk:checked')].map(x=>x.value):Object.keys(S.contacts).filter(isC);
   if(!txt&&!FI.length)return $('#er2').textContent='Escreva algo ou escolha uma foto';if(!to.length)return $('#er2').textContent='Escolha ao menos um contato';
   $('#er2').textContent='🔍 Verificando conteúdo…';const mh=await modScan({t:[txt],i:FI});if(mh)return modOutHit(mh,'feed',()=>act.x());const id=uid(),ts=Date.now();S.feed[fkey(ME(),id)]={id,a:ME(),ts,exp:ts+F48,txt,imgs:FI,v:1,likes:{},cm:[],an:{},to:Object.fromEntries(to.map(u=>[u,0]))};act.x();fsave()},
@@ -1295,7 +1337,7 @@ Object.assign(act,{
   if(p.a!==ME())op(p.a,{t:'fe',id:p.id,k:'s'});FSK='';saveNow();flush();act.x();render();warn('Publicação compartilhada ✓')},
  fcom(b){const p=S.feed[b.dataset.k];if(!p)return;modal(`<h3>Comentários</h3><div class="po-cl">${p.cm.filter(c=>!S.blocked[c.u]).map(fcmH).join('')||'<p class="dim">Nenhum comentário ainda.</p>'}</div><input id="fc" maxlength="300" placeholder="Escreva um comentário"><button class="pri" data-a="fsend" data-k="${esc(b.dataset.k)}">Enviar</button><button data-a="x">Fechar</button>`)},
  async fsend(b){const p=S.feed[b.dataset.k],txt=$('#fc').value.trim();if(!p||!txt)return act.x();const mh=await modScan({t:[txt]});if(mh)return modOutHit(mh,'comentário',()=>act.x());const d={t:'fm',id:p.id,cid:uid(),txt};if(p.a===ME())fapply(p,ME(),d);else{p.cm.push({id:d.cid,u:ME(),t:txt,ts:Date.now()});op(p.a,d)}act.x();fsave()},
- fedit(b){const p=S.feed[b.dataset.k];if(p)modal(`<h3>Editar publicação</h3><textarea id="ft" rows="4" maxlength="2000">${esc(p.txt)}</textarea><button class="pri" data-a="fed2" data-k="${esc(b.dataset.k)}">Salvar</button><button data-a="x">Cancelar</button>`)},
+ fedit(b){const p=S.feed[b.dataset.k];if(p)modal(`<h3>Editar publicação</h3><textarea id="ft" rows="6" maxlength="2000">${esc(p.txt)}</textarea><div class="fact"><button data-a="x">Cancelar</button><button class="pri" data-a="fed2" data-k="${esc(b.dataset.k)}">Salvar</button></div>`);$('#mo .md').classList.add('fm')},
  async fed2(b){const p=S.feed[b.dataset.k],t=$('#ft').value.trim(),mh=t?await modScan({t:[t]}):null;if(mh)return modOutHit(mh,'feed',()=>act.x());if(p&&(t||p.imgs.length)){p.txt=t;p.v++;p.ed=1;for(const u in p.to){p.to[u]=0;delete sent['f'+p.id+u]}}act.x();fsave()},
  fdel(b){const p=S.feed[b.dataset.k];if(!p||!confirm('Apagar a publicação para todos?'))return;Object.keys(p.to).forEach(u=>op(u,{t:'fd',id:p.id}));delete S.feed[b.dataset.k];fsave()},
  fmu(b){S.fmute[b.dataset.u]=1;save();render()},fun(b){delete S.fmute[b.dataset.u];save();render()},
@@ -1306,7 +1348,7 @@ Object.assign(act,{
   modal(`<h3>📊 Métricas</h3><small class="dim">Audiência: ${A} contato(s)</small>${row('📨 Chegou',s.R)}${row('👁 Viu',s.V)}${row('👆 Clicou',s.K)}${row('❤️ Reagiu',s.X)}${row('💬 Comentou',s.M)}${row('↗ Compartilhou',s.H)}${mix?`<p>${mix}</p>`:''}<h3>Por pessoa</h3><div class="po-cl">${L.map(u=>`<div class="po-w" style="flex-wrap:wrap"><b>${nmH(u)}</b><span style="margin-left:auto">${ic(u)}</span><small class="dim" style="width:100%">${esc(fdet(p,u))}</small></div>`).join('')||'<p class="dim">Sem destinatários.</p>'}</div><small class="dim">📨 chegou · ⏳ pendente · 👁 viu · 👆 clicou · 💬 comentou · ↗ compartilhou. Visualização e clique não dependem da confirmação de leitura.</small><div class="row"><button class="pri" data-a="frep" data-k="${K2}">📄 Relatório de marketing</button><button data-a="x">Fechar</button></div>`)},
  frep(b){const k=b.dataset.k,p=S.feed[k];if(!p||p.a!==ME())return;const R=frb(p);FRT=R.map(x=>x.h.toUpperCase()+'\n'+x.l.map(y=>'- '+y).join('\n')).join('\n\n');modal(`<h3>📄 Relatório de marketing</h3><div class="po-cl" style="max-height:58vh">${R.map(x=>`<h3 style="font-size:17px">${esc(x.h)}</h3>${x.l.map(y=>`<p style="font-size:15px;margin:4px 0">• ${esc(y)}</p>`).join('')}`).join('')}</div><div class="row"><button class="pri" data-a="frdl">⬇ Baixar .txt</button><button data-a="fmet" data-k="${esc(k)}">◂ Métricas</button><button data-a="x">Fechar</button></div>`)},
  frdl(){saveTxt('relatorio-publicacao-'+new Date().toISOString().slice(0,10),'RELATÓRIO TÉCNICO · MARKETING DA PUBLICAÇÃO\n\n'+FRT)}});
-document.addEventListener('change',async e=>{const t=e.target;if(t.id==='fa')$('#fsl').hidden=t.value!=='sel';if(t.id!=='ff')return;const l=[...t.files].slice(0,4);FI=(await Promise.all(l.map(f=>new Promise(r=>pick(f,900,r,()=>r('')))))).filter(Boolean);$('#fpv').innerHTML=FI.map(i=>`<img src="${i}" style="height:48px;border-radius:6px">`).join('')});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='fa')$('#fsl').hidden=t.value!=='sel';if(t.id!=='ff')return;const l=[...t.files].slice(0,4);FI=(await Promise.all(l.map(f=>new Promise(r=>pick(f,900,r,()=>r('')))))).filter(Boolean);$('#fpv').innerHTML=FI.map(i=>`<img class="fpi" src="${i}">`).join('')});
 document.addEventListener('loadedmetadata',e=>{const a=e.target;if(a.tagName!=='AUDIO'||(a.duration!==Infinity&&a.duration<36e3))return;const f=()=>{a.removeEventListener('timeupdate',f);a.currentTime=0};a.addEventListener('timeupdate',f);a.currentTime=1e7},true);
 document.addEventListener('click',e=>{if($('#mo').hidden)MK=null;const b=e.target.closest('[data-a]');if(b&&act[b.dataset.a]&&!(b.dataset.a==='mact'&&e.target.closest('a,audio,video,input,select')))act[b.dataset.a](b,e)});
 $('#mo').onclick=e=>{if(e.target.id==='mo'&&!lockM)act.x()};
