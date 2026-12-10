@@ -185,7 +185,7 @@ mark{background:#ffd54f;color:#000;border-radius:3px;padding:0 1px}
 [data-t=instagram] .it{border:0}
 [data-t=instagram] .m{border:0;border-radius:20px;background:var(--s2)}
 [data-t=instagram] .m.me{background:linear-gradient(135deg,#8134af,#4f5bd5);--br:#fff;--dim:#e4dcff;--tx:#fff;--ac2:#fff;color:#fff}
-[data-t=win8] *{border-radius:0!important;box-shadow:none!important;font-weight:300}
+[data-t=win8] *{box-shadow:none!important;font-weight:300}
 [data-t=win8] .side{width:420px}
 [data-t=win8] .side>header{border:0;min-height:90px}[data-t=win8] .side>header b{font-size:30px}
 [data-t=win8] #list{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;align-content:start}
@@ -195,7 +195,6 @@ mark{background:#ffd54f;color:#000;border-radius:3px;padding:0 1px}
 [data-t=win8] #list>.it.on{outline:3px solid #fff;outline-offset:-3px}
 [data-t=win8] #list>p{grid-column:1/-1}
 [data-t=win8] .m{border:0}[data-t=win8] main>header b{font-size:26px}
-[data-t=win10] *{border-radius:0!important}
 [data-t=win10] .side{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;width:380px}
 [data-t=win10] .side>*{grid-column:2;min-height:0}
 [data-t=win10] .side>header{grid-column:1;grid-row:1/-1;flex-direction:column;justify-content:flex-end;padding:8px 2px;background:#1f1f1f;border:0}
@@ -289,6 +288,28 @@ input,select,textarea{min-width:0}header b{min-width:0}#list,#msgs,#fd{overscrol
 .mx{flex:none;align-self:flex-end;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:50%;font-size:20px;line-height:1;background:var(--s2);color:var(--tx);border:1px solid var(--bd);position:sticky;top:0;z-index:4;margin:-6px -6px 0 0}
 .mxr{display:flex;justify-content:flex-end}
 #ep .mx{position:static;margin:0;width:34px;height:34px;min-width:34px;min-height:34px;font-size:17px}
+[data-t=facebook]{--bg:#f0f2f5;--s:#fff;--s2:#f0f2f5;--bd:#ced0d4;--ac:#1877f2;--ac2:#1877f2;--dim:#65676b;--tx:#1c1e21;--br:#050505;--me:#0084ff;--on:#fff;--g:none;--er:#fa383e;--ok:#31a24c;--f:'Segoe UI',Helvetica,Arial,sans-serif}
+[data-t=facebook][data-m=dark]{--bg:#18191a;--s:#242526;--s2:#3a3b3c;--bd:#3e4042;--ac:#2d88ff;--ac2:#4599ff;--dim:#b0b3b8;--tx:#e4e6eb;--br:#f5f6f7;--me:#0084ff}
+[data-t=messenger]{--bg:#fff;--s:#fff;--s2:#f0f0f0;--bd:#e4e6eb;--ac:#0084ff;--ac2:#0084ff;--dim:#65676b;--tx:#050505;--br:#050505;--me:#0099ff;--on:#fff;--g:none;--er:#fa383e;--ok:#31a24c;--f:'Segoe UI',Helvetica,Arial,sans-serif}
+[data-t=messenger][data-m=dark]{--bg:#000;--s:#1c1c1d;--s2:#303030;--bd:#2f3031;--ac:#0099ff;--ac2:#4cb3ff;--dim:#b0b3b8;--tx:#e4e6eb;--br:#fff;--me:#0099ff}
+[data-t=x]{--bg:#fff;--s:#fff;--s2:#eff3f4;--bd:#cfd9de;--ac:#1d9bf0;--ac2:#1d9bf0;--dim:#536471;--tx:#0f1419;--br:#0f1419;--me:#1d9bf0;--on:#fff;--g:none;--er:#f4212e;--ok:#00ba7c;--f:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+[data-t=x][data-m=dark]{--bg:#000;--s:#000;--s2:#16181c;--bd:#2f3336;--ac:#1d9bf0;--ac2:#1d9bf0;--dim:#71767b;--tx:#e7e9ea;--br:#e7e9ea;--me:#1d9bf0}
+[data-t=discord]{--bg:#fff;--s:#f2f3f5;--s2:#e3e5e8;--bd:#d7d9dc;--ac:#5865f2;--ac2:#4752c4;--dim:#5c5e66;--tx:#313338;--br:#060607;--me:#5865f2;--on:#fff;--g:none;--er:#da373c;--ok:#248046;--f:'gg sans','Noto Sans','Segoe UI',Helvetica,Arial,sans-serif}
+[data-t=discord][data-m=dark]{--bg:#313338;--s:#2b2d31;--s2:#1e1f22;--bd:#1e1f22;--ac:#5865f2;--ac2:#949cf7;--dim:#949ba4;--tx:#dbdee1;--br:#f2f3f5;--me:#4752c4}
+[data-t=linkedin]{--bg:#f3f2ef;--s:#fff;--s2:#eef3f8;--bd:#e0dfdc;--ac:#0a66c2;--ac2:#004182;--dim:#666;--tx:#191919;--br:#000;--me:#dce9f7;--on:#fff;--g:none;--er:#cc1016;--ok:#057642;--f:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+[data-t=linkedin][data-m=dark]{--bg:#000;--s:#1b1f23;--s2:#293138;--bd:#38434f;--ac:#71b7fb;--ac2:#a8d4ff;--dim:#9a9a9a;--tx:#e9e9e9;--br:#fff;--me:#274a6d;--on:#000}
+[data-t=reddit]{--bg:#dae0e6;--s:#fff;--s2:#f6f7f8;--bd:#ccc;--ac:#ff4500;--ac2:#d93a00;--dim:#7c7c7c;--tx:#1c1c1c;--br:#000;--me:#ffe3d9;--on:#fff;--g:none;--er:#ea0027;--ok:#0b8a42;--f:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+[data-t=reddit][data-m=dark]{--bg:#030303;--s:#1a1a1b;--s2:#272729;--bd:#343536;--ac:#ff4500;--ac2:#ff8b60;--dim:#818384;--tx:#d7dadc;--br:#fff;--me:#5c2a18}
+[data-t=tiktok]{--bg:#fff;--s:#fff;--s2:#f1f1f2;--bd:#e3e3e4;--ac:#fe2c55;--ac2:#00a8a3;--dim:#75767a;--tx:#161823;--br:#000;--me:#fe2c55;--on:#fff;--g:none;--er:#d6173f;--ok:#128a4a;--f:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+[data-t=tiktok][data-m=dark]{--bg:#000;--s:#121212;--s2:#1f1f1f;--bd:#2a2a2a;--ac:#fe2c55;--ac2:#25f4ee;--dim:#8a8b91;--tx:#e8e8e8;--br:#fff;--me:#d91f47}
+[data-t=signal]{--bg:#fff;--s:#fff;--s2:#f0f0f5;--bd:#e3e3e8;--ac:#2c6bed;--ac2:#1d4fc4;--dim:#6e6e73;--tx:#2e2e2e;--br:#000;--me:#2c6bed;--on:#fff;--g:none;--er:#e51c23;--ok:#128a4a;--f:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+[data-t=signal][data-m=dark]{--bg:#1b1b1b;--s:#121212;--s2:#2e2e2e;--bd:#3a3a3a;--ac:#3a76f0;--ac2:#7aa4ff;--dim:#a0a0a5;--tx:#e6e6e6;--br:#fff;--me:#3a76f0}
+:is([data-t=facebook],[data-t=messenger],[data-t=x],[data-t=discord],[data-t=tiktok],[data-t=signal]) .m.me{--br:#fff;--dim:#e6ebff;--tx:#fff;--ac2:#fff;color:#fff}
+[data-t=messenger] .m.me{background:linear-gradient(135deg,#00b2ff,#006aff 55%,#a033ff)}
+button,.pri,input,select,.row button,#fb button,#tools button,.bd,.rx span,.once,.ai,#comp .on,.row .on,#comp:has(#tools .on) [data-a=more],[data-t] .side>header [data-a=new]{border-radius:999px!important}
+textarea,[data-t] #comp textarea,.m,[data-t] .m,[data-t] .m.me,.md,.fp,.stv,#ep,.q,#cb,#bk,#comp,[data-t] #comp{border-radius:22px!important}
+.m img,.m video,.fp img,.stv img,.md img.big,#pv img{border-radius:14px!important}
+.av,.dot,.mx{border-radius:50%!important}
 </style>
 </head>
 <body>
@@ -425,11 +446,11 @@ function attach(f){if(f.size>MAX)return warn('Arquivo muito grande. O limite é 
  const asFile=()=>{pendF=f;pend='';pv()};if(!/^image\//.test(f.type))return asFile();
  pick(f,900,d=>{selF=f;selC=d;modal(`<h3>Enviar imagem</h3><img class="big" src="${d}" style="max-height:40vh;object-fit:contain"><p class="dim" style="font-size:14px">Compactada: reduz para até 900 px (JPEG), envio mais rápido. Original: mantém a imagem exatamente como está.</p><button class="pri" data-a="imgc">Compactada · ${fmt(Math.round((d.length-23)*.75))}</button><button class="pri" data-a="imgo">Qualidade original · ${fmt(f.size)}</button><button data-a="x">Cancelar</button>`)},asFile)}
 const PWR='A senha precisa de 10 ou mais caracteres, com letra maiúscula, letra minúscula, número e símbolo',okP=p=>p.length>=10&&[/\p{Lu}/u,/\p{Ll}/u,/\p{N}/u,/[^\p{L}\p{N}\s]/u].every(r=>r.test(p));
-const THEMES=[['jarvis','JARVIS'],['claro','Clássico'],['win8','Metro (Windows 8)'],['win10','Windows 10'],['win11','Windows 11'],['whatsapp','WhatsApp'],['telegram','Telegram'],['instagram','Instagram']];
+const THEMES=[['jarvis','JARVIS'],['claro','Clássico'],['win8','Metro (Windows 8)'],['win10','Windows 10'],['win11','Windows 11'],['whatsapp','WhatsApp'],['telegram','Telegram'],['instagram','Instagram'],['facebook','Facebook'],['messenger','Messenger'],['x','X (Twitter)'],['discord','Discord'],['linkedin','LinkedIn'],['reddit','Reddit'],['tiktok','TikTok'],['signal','Signal']];
 let thPick='';
 const ls=(k,v)=>{try{if(v)localStorage.setItem(k,v);return localStorage.getItem(k)}catch{return null}};
 let mdPick='';
-const setTheme=(t,m)=>{if(t==='escuro'){t='claro';m='dark'}const d=document.documentElement.dataset;d.t=t;d.m=m||(t==='jarvis'||t==='win8'?'dark':'light');ls('dsnT',t);ls('dsnM',m)};
+const setTheme=(t,m)=>{if(t==='escuro'){t='claro';m='dark'}const d=document.documentElement.dataset;d.t=t;d.m=m||(['jarvis','win8','discord','tiktok'].includes(t)?'dark':'light');ls('dsnT',t);ls('dsnM',m)};
 setTheme(ls('dsnT')||'jarvis',ls('dsnM'));
 addEventListener('change',e=>{const i=e.target.id;if(i==='ath')setTheme(thPick=e.target.value,ls('dsnM'));if(i==='amd')setTheme(document.documentElement.dataset.t,mdPick=e.target.value)});
 const thSel=()=>`<label class="dim">🎨 Tema <select id="ath">${THEMES.map(([v,n])=>`<option value="${v}" ${v===document.documentElement.dataset.t?'selected':''}>${n}</option>`).join('')}</select></label><label class="dim">🌓 Modo <select id="amd">${[['light','Claro'],['dark','Escuro']].map(([v,n])=>`<option value="${v}" ${v===document.documentElement.dataset.m?'selected':''}>${n}</option>`).join('')}</select></label>`;
