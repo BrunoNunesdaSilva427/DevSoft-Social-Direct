@@ -315,7 +315,6 @@ textarea,[data-t] #comp textarea,.m,[data-t] .m,[data-t] .m.me,.md,.fp,.stv,#ep,
 <body>
 <div id="splash" role="status" aria-label="Carregando">
   <i class="sp-c tl"></i><i class="sp-c tr"></i><i class="sp-c bl"></i><i class="sp-c br"></i>
-  <div class="sp-hud t">REDE P2P</div>
   <div class="sp-hub">
     <svg viewBox="0 0 200 200" fill="none">
       <circle class="pulse p1" cx="100" cy="100" r="96" stroke="#00d4ff" stroke-width="2"/>
@@ -345,7 +344,7 @@ textarea,[data-t] #comp textarea,.m,[data-t] .m,[data-t] .m.me,.md,.fp,.stv,#ep,
   var s=document.getElementById('splash');
   if(!s) return;
   var bar=document.getElementById('spb'), pct=document.getElementById('spp'), lbl=document.getElementById('spl'), key=document.getElementById('spf');
-  var steps=[[0,'INICIALIZANDO NÚCLEO'],[18,'GERANDO CHAVES DE SESSÃO'],[42,'ABRINDO ARMAZENAMENTO SEGURO'],[66,'CONECTANDO À REDE P2P'],[88,'SINCRONIZANDO FILA DE ENVIO'],[100,'CONEXÃO PRONTA']];
+  var steps=[[0,'INICIALIZANDO NÚCLEO'],[18,'GERANDO CHAVES DE SESSÃO'],[42,'ABRINDO ARMAZENAMENTO SEGURO'],[66,'CONECTANDO À REDE'],[88,'SINCRONIZANDO FILA DE ENVIO'],[100,'CONEXÃO PRONTA']];
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var MIN=reduce?1500:4500, t0=performance.now(), loaded=document.readyState==='complete', done=false;
   var HX='0123456789ABCDEF', fin=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(4)),function(b){return ('0'+b.toString(16)).slice(-2)}).join('').toUpperCase();
