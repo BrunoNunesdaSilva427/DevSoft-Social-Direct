@@ -978,7 +978,7 @@ async function readBackup(f){let o=0;const take=n=>{if(n<0||o+n>f.size)throw 0;c
  o=8;const salt=await u8(16),iv=await u8(12),d=await buf(await num()),files=[];
  for(let n=await num();n>0;n--){const m=JSON.parse(await take(await num()).text());files.push({id:String(m.id),rec:{t:String(m.t),iv:await u8(12),d:await buf(m.n)}})}
  if(o!==f.size)throw 0;return{salt,iv,d,files}}
-async function halt(){if(call)endCall();if(ring)endRing();clearTimeout(sv);clearInterval(tmr);dirty=0;S=null;P?.destroy();await sqp}
+async function halt(){await lkFlush().catch(()=>{});lkStop();if(call)endCall();if(ring)endRing();clearTimeout(sv);clearInterval(tmr);dirty=0;S=null;P?.destroy();await sqp}
 async function nuke(){try{localStorage.removeItem('dsnRem')}catch{}await halt();await new Promise(ok=>{const q=indexedDB.deleteDatabase('dsn');q.onsuccess=q.onerror=q.onblocked=ok});location.reload()}
 const fput=async(id,blob)=>{await rekey;const iv=crypto.getRandomValues(new Uint8Array(12));return idb('readwrite',id,{iv,d:await crypto.subtle.encrypt({name:'AES-GCM',iv},K,await blob.arrayBuffer()),t:blob.type},'f')};
 const fget=async id=>{const r=await idb('readonly',id,0,'f');if(!r)return null;return new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv},K,r.d)],{type:r.t||'application/octet-stream'})};
@@ -1133,7 +1133,7 @@ async function start(isNew){if(S.ban||modLocalBan()?.u===S.me.u){if(!S.ban)S.ban
  P.on('disconnected',()=>{st('reconectando…');setTimeout(()=>!P.destroyed&&P.reconnect(),3000)});
  P.on('error',e=>{if(e.type==='unavailable-id'){P.destroy();if(isNew){indexedDB.deleteDatabase('dsn');S=null;authView('reg','Esse usuário já está em uso. Escolha outro.');return}
   const w=devSlotNext();if(w){st('conectando este aparelho…');setTimeout(()=>start(),w)}else{st('usuário ocupado, tentando de novo…');setTimeout(()=>start(),5000)}}else if(e.type!=='peer-unavailable')st('sem conexão')});
- render();clearInterval(tmr);tmr=setInterval(tick,6000);bkInit();doHash();ntfInit();wpReg();modInit();askRem()}
+ render();clearInterval(tmr);tmr=setInterval(tick,6000);bkInit();doHash();ntfInit();wpReg();modInit();askRem();lkInit()}
 function wire(c){const pm=/^dsn-([a-z0-9_]{3,20})(?:-([1-3]))?$/.exec(c.peer);if(!pm){c.close();return}c.u=pm[1];c.sl=+(pm[2]||0);if(S.blocked[c.u]){c.close();return}
  secure(c);
  c.on('open',()=>c.hs());
@@ -2838,7 +2838,7 @@ async function ban(r,w){if(!S||S.ban)return;S.ban={c:r.c,w:w||'',at:Date.now(),u
  setTimeout(()=>{devAll().forEach(c=>{try{c.close()}catch{}});try{P?.destroy()}catch{}try{MQL.forEach(q=>q.end(true))}catch{}},1500)}
 function banScreen(){const b=S?.ban||modLocalBan()||{};document.querySelectorAll('#cv').forEach(e=>e.remove());$('#cb').hidden=true;$('#fd')?.remove();
  $('#root').innerHTML=`<div class="auth"><h1>🚫 CONTA <span>BLOQUEADA</span></h1><p style="color:var(--br);font-size:19px">Sua conta foi bloqueada por violar as regras de uso.</p><p><b>Motivo:</b> ${esc(MODL[b.c]||'Conteúdo proibido')}</p>${b.w?`<p class="dim">Onde: ${esc(b.w)}</p>`:''}<p class="dim">${dt(b.at||Date.now())}</p><p class="dim">O conteúdo foi apagado. Nenhuma mensagem, story ou publicação pode ser enviada ou recebida com esta conta.</p><button data-a="wipe0">Apagar conta neste aplicativo</button><button data-a="lock">Sair</button></div>`}
-const LPC=new Map(),LPQ=new Set();let LPT=0,SY=null,SYG=null,PHC={};
+const LPC=new Map(),LPQ=new Set(),LKS={};let LPT=0,LKT=0,SY=null,SYG=null,PHC={};
 const lpOn=()=>!!S&&S.me.lp!==false;
 function lpFirst(t){const m=String(t||'').match(URLR);if(!m)return'';const p=m[0];return/^www\./i.test(p)?'https://'+p:p}
 function lpHost(u){try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))return'';const h=x.hostname.toLowerCase();if(!h.includes('.')||/^[\d.]+$/.test(h)||h.includes(':')||/\.(local|internal|lan|onion)$/.test(h))return'';return h.replace(/^www\./,'')}catch{return''}}
@@ -2898,7 +2898,7 @@ async function syHostGo(){const u=clean($('#syu').value),pw=$('#syp').value;
 async function syHostData(c,d){if(!SY||SY.c!==c||!d||typeof d!=='object')return;
  if(d.t==='au'&&!SY.auth){let o=null;try{o=await syP(SY.key,d)}catch{}
   if(!o||o.u!==ME()||!syEq(String(o.k||''),SY.tok)||!syEq(String(o.a||''),SY.nh)||typeof o.g!=='string'||o.g.length>40){SY.fail++;c.send({t:'no'});setTimeout(()=>{try{c.close()}catch{}},400);if(SY.fail>=3){sySay('🚫 Muitas tentativas inválidas. Gere outro QR Code.');syStop()}else{SY.c=null;sySay('Usuário ou senha não conferem. Tente de novo no celular.')}return}
-  SY.auth=1;SY.busy=1;c.send({t:'ok',...await syJ(SY.key,{g:o.g})});sySay('🔐 Autenticado. Recebendo conversas…');return}
+  SY.auth=1;SY.busy=1;SY.lk={i:syHex(8),s:syB(rnd(32))};SY.gd=String(o.d||'').replace(/[^0-9a-f]/g,'').slice(0,16);c.send({t:'ok',...await syJ(SY.key,{g:o.g,lk:SY.lk,d:didOf()})});sySay('🔐 Autenticado. Recebendo conversas…');return}
  if(!SY.auth)return;
  if(d.t==='sa'){c.ak=Math.max(c.ak||0,+d.i||0);if(c.aw&&c.ak>=c.aw.n){const w=c.aw;c.aw=null;w.ok()}return}
  if(d.t==='sg'){const w=SY.gw;SY.gw=null;if(w)w(1);return}
@@ -2911,24 +2911,18 @@ async function syFinish(c){let u8=await syDec(SY.key,{iv:SY.iv,d:SY.ch.join('')}
  const s=SY,r=await syStore(JSON.parse(TD.decode(u8)));s.done=1;c.send({t:'sf',n:r.n});c.ak=0;c.aw=null;sySay('Enviando as conversas do computador ao celular…');
  let back=0;
  try{await syUp(c,s.key,'pc',1);back=await new Promise(ok=>{s.gw=ok;setTimeout(()=>{if(s.gw===ok){s.gw=null;ok(0)}},90000)})}catch{}
+ let lkOn=0;if(back&&s.lk){lkAdd({...s.lk,r:'a',d:s.gd},c.lksn);lkOn=1}
  setTimeout(()=>{if(SY===s)syStop()},800);
- render();modal(`<h3>✅ Sincronização concluída</h3><p>${r.n} conversa(s) e ${r.m} mensagem(ns) do celular foram recebidas.</p><p>${back?'As conversas do computador foram enviadas ao celular.':'Não foi possível confirmar o envio ao celular. Sincronize de novo.'}</p>${syMgTxt(r.mg)}<button class="pri" data-a="phv">Ver conversas no smartphone</button><button data-a="x">Fechar</button>`)}
+ render();modal(`<h3>✅ Sincronização concluída</h3><p>${r.n} conversa(s) e ${r.m} mensagem(ns) do celular foram recebidas.</p><p>${back?'As conversas do computador foram enviadas ao celular.':'Não foi possível confirmar o envio ao celular. Sincronize de novo.'}</p>${syMgTxt(r.mg)}${lkOn?lkTxt():''}<button class="pri" data-a="phv">Ver conversas no smartphone</button><button data-a="x">Fechar</button>`)}
 async function syStore(o){if(!o||(o.v!==1&&o.v!==2)||!Array.isArray(o.c))throw 0;
  const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',img=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/,nm={};
  if(o.nm&&typeof o.nm==='object')for(const[k,v]of Object.entries(o.nm).slice(0,3000))if(okU(k))nm[k]=str(v,60);
  const cs=[];let m=0;
  for(const c of o.c.slice(0,2000)){if(!c||typeof c!=='object'||!Array.isArray(c.m))continue;
   const ms=[];
-  for(const x of c.m.slice(-3000)){if(!x||typeof x!=='object')continue;
-   const e={i:str(x.i,60),f:str(x.f,30),ts:+x.ts||0};
-   if(x.s)e.s=1;if(x.d)e.d=1;if(x.o)e.o=1;
-   const t=str(x.t,8000);if(t)e.t=t;
-   if(typeof x.g==='string'&&x.g.length<=200000&&img.test(x.g))e.g=x.g;
-   if(x.a&&typeof x.a==='object')e.a={n:str(x.a.n,120),y:str(x.a.y,60),z:+x.a.z||0};
-   ms.push(e)}
+  for(const x of c.m.slice(-3000)){const e=syMC(x);if(e)ms.push(e)}
   m+=ms.length;
-  const a=typeof c.a==='string'&&c.a.length<=40000&&img.test(c.a)?c.a:'';
-  cs.push({k:str(c.k,60),t:str(c.t,80)||'Conversa',g:c.g?1:0,v:c.v?1:0,a,m:ms})}
+  cs.push({...syHC(c),m:ms})}
  cs.sort((a,b)=>(b.m.at(-1)?.ts||0)-(a.m.at(-1)?.ts||0));
  const pc=o.dv==='pc',at=Date.now(),snap={v:1,at,nm,c:cs};
  await fput(pc?'pc-sync':'phone-sync',new Blob([JSON.stringify(snap)],{type:'application/json'}));
@@ -2940,14 +2934,14 @@ const syJok=(v,n)=>{try{const j=JSON.stringify(v);return j!==undefined&&j.length
 const syCfg=chk=>{const s={},o={};for(const k of SYCK){const v=S.me[k];if(v!==undefined&&(!chk||syJok(v,600000)))s[k]=v}for(const k of SYCS){const v=S[k];if(v&&typeof v==='object'&&(!chk||syJok(v,400000)))o[k]=v}return{s,o}};
 const syH=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const sySig=()=>syH(JSON.stringify(syCfg(0),(k,v)=>typeof v==='string'&&v.length>200?v.length+':'+v.slice(0,40)+v.slice(-40):v));
-function syTouch(){if(!S?.me)return;const g=S.sy??={t:0,g:0},s=sySig();if(s!==g.g){g.g=s;g.t=Date.now()}}
+function syTouch(){if(!S?.me)return;const g=S.sy??={t:0,g:0},s=sySig();if(s!==g.g){g.g=s;g.t=Date.now()}lkSched()}
 const syMgTxt=g=>{if(!g)return'';const p=[];if(g.cfg)p.push('perfil e configurações');if(g.ct)p.push(g.ct+' contato(s)');if(g.gr)p.push(g.gr+' grupo(s)');if(g.sv)p.push(g.sv+' anotação(ões) salva(s)');if(g.gal)p.push(g.gal+' foto(s) da galeria');return p.length?`<p>Também atualizado neste aparelho: ${p.join(', ')}.</p>`:'<p>Perfil, configurações, contatos, grupos, anotações e galeria já estavam iguais.</p>'};
 function syX(noimg){syTouch();const cf=syCfg(1),ct={},gr=[];
  for(const[k,v]of Object.entries(S.contacts).slice(0,3000)){if(!okU(k)||!v||typeof v!=='object')continue;const e={n:String(v.name||k).slice(0,60)};if(v.ok)e.o=1;if(!noimg&&typeof v.av==='string'&&v.av.length<=40000)e.a=v.av;ct[k]=e}
  for(const ch of Object.values(S.chats)){if(!ch.g||ch.sv||ch.ia||ch.ad||ch.al||ch.left||!/^g-[A-Za-z0-9]{4,20}$/.test(ch.key))continue;gr.push({k:ch.key,n:ch.name,m:ch.members,a:ch.adm,ow:ch.own,mo:ch.mods,mu:ch.mut,b:ch.ban,cf:ch.cfg,d:ch.desc,v:ch.v||0,av:noimg?'':(ch.av||'')})}
  const sv=(S.chats['#saved']?.msgs||[]).filter(m=>!m.sys&&!m.del&&!m.x&&typeof m.txt==='string'&&m.txt).slice(-1000).map(m=>({i:m.id,ts:m.ts,t:m.txt.slice(0,8000)}));
  return{cfg:{t:S.sy.t,s:cf.s,o:cf.o},ct,gr:gr.slice(0,500),sv,gal:noimg?[]:(S.me.gal||[]).slice(0,MAXG).filter(g=>g&&typeof g.id==='string'&&typeof g.img==='string'&&g.img.length<2e6).map(g=>({i:g.id,ts:g.ts,g:g.img}))}}
-function syMerge(x){const g={cfg:0,ct:0,gr:0,sv:0,gal:0};if(!S||!x||typeof x!=='object')return g;syTouch();
+function syMerge(x,ov){const g={cfg:0,ct:0,gr:0,sv:0,gal:0};if(!S||!x||typeof x!=='object')return g;syTouch();
  const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',us=a=>Array.isArray(a)?[...new Set(a.filter(okU))].slice(0,50):[],cf=x.cfg;
  if(cf&&typeof cf==='object'&&cf.s&&typeof cf.s==='object'&&Number.isFinite(cf.t)&&cf.t>(S.sy?.t||0)){
   for(const k of SYCK){if(!(k in cf.s)){if(k!=='name')delete S.me[k];continue}let v=cf.s[k];
@@ -2960,7 +2954,7 @@ function syMerge(x){const g={cfg:0,ct:0,gr:0,sv:0,gal:0};if(!S||!x||typeof x!=='
  if(x.ct&&typeof x.ct==='object')for(const[k,v]of Object.entries(x.ct).slice(0,3000)){if(!okU(k)||k===ME()||!v||typeof v!=='object')continue;
   const l=S.contacts[k],a=typeof v.a==='string'&&v.a.length<=40000?okImg(v.a):'';
   if(!l){S.contacts[k]={name:str(v.n,60)||k,...(v.o?{ok:1}:{}),...(a?{av:a}:{})};g.ct++}
-  else{if(v.o&&!l.ok){l.ok=1;g.ct++}if(!l.av&&a)l.av=a}}
+  else if(ov){const n=str(v.n,60)||k;if(l.name!==n||(a&&l.av!==a))g.ct++;l.name=n;if(a)l.av=a}else{if(v.o&&!l.ok){l.ok=1;g.ct++}if(!l.av&&a)l.av=a}}
  if(Array.isArray(x.gr))for(const r of x.gr.slice(0,500)){if(!r||typeof r!=='object'||!/^g-[A-Za-z0-9]{4,20}$/.test(r.k||''))continue;
   const m=us(r.m);if(!m.includes(ME()))continue;
   const meta={name:str(r.n,40),members:m,adm:us(r.a),own:okU(r.ow||'')?r.ow:m[0],mods:us(r.mo),mut:us(r.mu),ban:us(r.b),cfg:r.cf&&typeof r.cf==='object'&&!Array.isArray(r.cf)&&syJok(r.cf,2000)?JSON.parse(JSON.stringify(r.cf)):{},desc:str(r.d,300),av:typeof r.av==='string'&&r.av.length<=40000?okImg(r.av):'',v:Number.isFinite(r.v)?r.v:0};
@@ -2968,28 +2962,176 @@ function syMerge(x){const g={cfg:0,ct:0,gr:0,sv:0,gal:0};if(!S||!x||typeof x!=='
   const l=S.chats[r.k];
   if(!l){S.chats[r.k]={key:r.k,g:1,...meta,msgs:[{id:uid(),from:ME(),ts:Date.now(),sys:1,txt:`👥 Grupo “${meta.name}” sincronizado de outro aparelho`}]};g.gr++}
   else if(l.g&&!l.sv&&!l.left&&meta.v>(l.v||0)){Object.assign(l,meta);g.gr++}}
- if(Array.isArray(x.sv)&&x.sv.length){const have=new Set((S.chats['#saved']?.msgs||[]).map(m=>m.id)),add=[];
-  for(const m of x.sv.slice(-1000)){if(!m||typeof m.i!=='string'||m.i.length>60||have.has(m.i)||typeof m.t!=='string'||!m.t||!Number.isFinite(m.ts))continue;have.add(m.i);add.push({id:m.i,from:ME(),ts:m.ts,ack:{},txt:m.t.slice(0,8000)})}
-  if(add.length){const c=savedChat();c.msgs.push(...add);c.msgs.sort((a,b)=>a.ts-b.ts);g.sv=add.length}}
+ if(Array.isArray(x.sv)&&x.sv.length){const mp=new Map((S.chats['#saved']?.msgs||[]).map(m=>[m.id,m])),add=[];
+  for(const m of x.sv.slice(-1000)){if(!m||typeof m.i!=='string'||m.i.length>60||typeof m.t!=='string'||!m.t||!Number.isFinite(m.ts))continue;
+   if(mp.has(m.i)){const e=mp.get(m.i);if(e&&ov&&!e.sys&&!e.x&&!e.del&&e.txt!==m.t.slice(0,8000)){e.txt=m.t.slice(0,8000);e.ed=1;g.sv++}continue}
+   mp.set(m.i,null);add.push({id:m.i,from:ME(),ts:m.ts,ack:{},txt:m.t.slice(0,8000)})}
+  if(add.length){const c=savedChat();c.msgs.push(...add);c.msgs.sort((a,b)=>a.ts-b.ts);g.sv+=add.length}}
  if(Array.isArray(x.gal)){S.me.gal??=[];const have=new Set(S.me.gal.map(p=>p.id));
   for(const p of x.gal.slice(0,MAXG)){if(S.me.gal.length>=MAXG)break;if(!p||typeof p.i!=='string'||p.i.length>60||have.has(p.i)||typeof p.g!=='string'||p.g.length>=2e6||!okImg(p.g))continue;have.add(p.i);S.me.gal.push({id:p.i,img:p.g,ts:+p.ts||Date.now()});g.gal++}}
  return g}
+const syRp=(k,v)=>typeof v==='string'&&v.length>200?v.length+':'+v.slice(0,40)+v.slice(-40):v;
+const syStr=(v,n)=>typeof v==='string'?v.slice(0,n):'',syIm=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const syMC=x=>{if(!x||typeof x!=='object')return null;const e={i:syStr(x.i,60),f:syStr(x.f,30),ts:+x.ts||0};
+ if(x.s)e.s=1;if(x.d)e.d=1;if(x.o)e.o=1;
+ const t=syStr(x.t,8000);if(t)e.t=t;
+ if(typeof x.g==='string'&&x.g.length<=200000&&syIm.test(x.g))e.g=x.g;
+ if(x.a&&typeof x.a==='object')e.a={n:syStr(x.a.n,120),y:syStr(x.a.y,60),z:+x.a.z||0};
+ return e};
+const syHC=c=>({k:syStr(c.k,60),t:syStr(c.t,80)||'Conversa',g:c.g?1:0,v:c.v?1:0,a:typeof c.a==='string'&&c.a.length<=40000&&syIm.test(c.a)?c.a:''});
+const syME=(m,noimg,nameOf)=>{const e={i:m.id,f:m.from,ts:m.ts};
+ if(m.sys)e.s=1;
+ if(m.del||m.x){e.d=1;return e}
+ if(m.once){e.o=1;return e}
+ let t=m.txt||'';if(!t&&m.pl)t='📊 Enquete';if(!t&&m.mn)t='📇 Cartão';
+ if(t)e.t=String(t).slice(0,8000);
+ if(!noimg&&typeof m.img==='string'&&m.img.length<=200000)e.g=m.img;
+ if(m.f)e.a={n:m.f.name,y:m.f.type,z:m.f.size};
+ if(!m.sys)nameOf?.(m.from);
+ return e};
+const syHd=ch=>({t:ch.sv?'Anotações salvas':ttl(ch),g:ch.g?1:0,v:ch.sv?1:0,a:(ch.g?ch.av:S.contacts[ch.key]?.av)||''});
 function syPack(noimg,dv){const c=[],nm={},nameOf=u=>{if(okU(u))nm[u]=u===ME()?(S.me.name||u):(S.contacts[u]?.name||u)};
  for(const ch of Object.values(S.chats)){if(ch.ia||ch.ad||ch.al)continue;
   const ms=[];
-  for(const m of ch.msgs.slice(-3000)){const e={i:m.id,f:m.from,ts:m.ts};
-   if(m.sys)e.s=1;
-   if(m.del||m.x){e.d=1;ms.push(e);continue}
-   if(m.once){e.o=1;ms.push(e);continue}
-   let t=m.txt||'';if(!t&&m.pl)t='📊 Enquete';if(!t&&m.mn)t='📇 Cartão';
-   if(t)e.t=String(t).slice(0,8000);
-   if(!noimg&&typeof m.img==='string'&&m.img.length<=200000)e.g=m.img;
-   if(m.f)e.a={n:m.f.name,y:m.f.type,z:m.f.size};
-   if(!m.sys)nameOf(m.from);
-   ms.push(e)}
+  for(const m of ch.msgs.slice(-3000))ms.push(syME(m,noimg,nameOf));
   if(ch.g)(ch.members||[]).forEach(nameOf);
-  c.push({k:ch.key,t:ch.sv?'Anotações salvas':ttl(ch),g:ch.g?1:0,v:ch.sv?1:0,a:(ch.g?ch.av:S.contacts[ch.key]?.av)||'',m:ms})}
+  c.push({...syHd(ch),k:ch.key,m:ms})}
  return{v:2,dv,nm,c,x:syX(noimg)}}
+const didOf=()=>S.did??=syHex(8);
+const lkTxt=()=>'<p>🔗 Sincronização automática ativada: a partir de agora o app sincroniza sozinho, enviando só o que mudar, sem precisar do QR Code de novo.</p>';
+const lkGrOk=ch=>ch.g&&!ch.sv&&!ch.ia&&!ch.ad&&!ch.al&&!ch.left&&/^g-[A-Za-z0-9]{4,20}$/.test(ch.key);
+const syGrE=ch=>({k:ch.key,n:ch.name,m:ch.members,a:ch.adm,ow:ch.own,mo:ch.mods,mu:ch.mut,b:ch.ban,cf:ch.cfg,d:ch.desc,v:ch.v||0,av:ch.av||''});
+const syCtE=(k,v)=>{const e={n:String(v.name||k).slice(0,60)};if(v.ok)e.o=1;if(typeof v.av==='string'&&v.av.length<=40000)e.a=v.av;return e};
+const lkSv=()=>(S.chats['#saved']?.msgs||[]).filter(m=>!m.sys&&!m.del&&!m.x&&typeof m.txt==='string'&&m.txt).slice(-1000);
+const lkGl=()=>(S.me.gal||[]).slice(0,MAXG).filter(g=>g&&typeof g.id==='string'&&typeof g.img==='string'&&g.img.length<2e6);
+const lkMs=m=>syH([m.from,m.ts,m.sys?1:0,m.del||m.x?1:0,m.once?1:0,m.txt||'',m.pl?1:0,m.mn?1:0,typeof m.img==='string'?m.img.length+m.img.slice(0,20)+m.img.slice(-20):'',m.f?m.f.name+':'+m.f.size:''].join('|'));
+function lkSnap(){const o={cfg:sySig(),ct:{},gr:{},sv:{},gal:{},c:{}};
+ for(const[k,v]of Object.entries(S.contacts).slice(0,3000)){if(!okU(k)||k===ME()||!v||typeof v!=='object')continue;o.ct[k]=syH(String(v.name||k).slice(0,60)+'|'+(typeof v.av==='string'&&v.av.length<=40000?v.av.length+':'+v.av.slice(0,40)+v.av.slice(-40):''))}
+ for(const ch of Object.values(S.chats)){
+  if(lkGrOk(ch))o.gr[ch.key]=syH(JSON.stringify(syGrE(ch),syRp));
+  if(ch.ia||ch.ad||ch.al)continue;
+  const ms={};for(const m of ch.msgs.slice(-3000))ms[m.id]=lkMs(m);
+  o.c[ch.key]={s:syH(JSON.stringify(syHd(ch),syRp)),m:ms}}
+ for(const m of lkSv())o.sv[m.id]=syH(m.id+'|'+m.txt.slice(0,8000));
+ for(const g of lkGl())o.gal[g.id]=syH(g.id+'|'+g.img.length+'|'+g.img.slice(0,40));
+ return o}
+function lkBuild(L,cur){const h=L.h||{},hc=h.c||{},nm={},nameOf=u=>{if(okU(u))nm[u]=u===ME()?(S.me.name||u):(S.contacts[u]?.name||u)},sg={},p={dv:L.r==='a'?'pc':'ph'};let n=0;
+ if(cur.cfg!==h.cfg){const cf=syCfg(1);p.cfg={t:S.sy?.t||0,s:cf.s,o:cf.o};sg.cfg=cur.cfg;n++}
+ const ct={},gr=[],sv=[],gal=[],dsv=[],dgal=[],c=[],dc=[];
+ for(const k in cur.ct)if(cur.ct[k]!==h.ct?.[k]){ct[k]=syCtE(k,S.contacts[k]);(sg.ct??={})[k]=cur.ct[k];n++}
+ for(const k in cur.gr)if(cur.gr[k]!==h.gr?.[k]){gr.push(syGrE(S.chats[k]));(sg.gr??={})[k]=cur.gr[k];n++}
+ for(const m of lkSv())if(cur.sv[m.id]!==h.sv?.[m.id]){sv.push({i:m.id,ts:m.ts,t:m.txt.slice(0,8000)});(sg.sv??={})[m.id]=cur.sv[m.id];n++}
+ for(const i in h.sv||{})if(!(i in cur.sv)){dsv.push(i);n++}
+ for(const g of lkGl())if(cur.gal[g.id]!==h.gal?.[g.id]){gal.push({i:g.id,ts:g.ts,g:g.img});(sg.gal??={})[g.id]=cur.gal[g.id];n++}
+ for(const i in h.gal||{})if(!(i in cur.gal)){dgal.push(i);n++}
+ for(const k in cur.c){const e=cur.c[k],o=hc[k],ch=S.chats[k],r=[],ms=[];
+  for(const m of ch.msgs.slice(-3000))if(!o||o.m[m.id]!==e.m[m.id])ms.push(syME(m,0,nameOf));
+  for(const i in o?.m||{})if(!(i in e.m))r.push(i);
+  const hd=!o||o.s!==e.s;
+  if(hd||ms.length||r.length){const en={k,m:ms};if(r.length)en.r=r;if(hd){en.hd=syHd(ch);if(ch.g)(ch.members||[]).forEach(nameOf)}c.push(en);n++}}
+ for(const k in hc)if(!(k in cur.c)){dc.push(k);n++}
+ if(!n)return null;
+ if(Object.keys(ct).length)p.ct=ct;if(gr.length)p.gr=gr;if(sv.length)p.sv=sv;if(gal.length)p.gal=gal;if(dsv.length)p.dsv=dsv;if(dgal.length)p.dgal=dgal;if(c.length){p.c=c;p.nm=nm}if(dc.length)p.dc=dc;
+ p.sg=sg;return p}
+const lkPend={};let lkPT=0;
+async function lkFlush(){clearTimeout(lkPT);
+ for(const k of Object.keys(lkPend)){const s=lkPend[k];delete lkPend[k];try{await fput(PHK[k].f,new Blob([JSON.stringify(s)],{type:'application/json'}))}catch{}}
+ for(const i in LKS)await lkWriteH(LKS[i])}
+function lkSaveH(L){L.hd=1;clearTimeout(L.ht);L.ht=setTimeout(()=>lkWriteH(L),2000)}
+async function lkWriteH(L){if(!L.hd||!S||!K||!L.h)return;L.hd=0;try{await idb('readwrite','lkh-'+L.i,await enc(L.h))}catch{L.hd=1}}
+async function lkChats(p){const k=p.dv==='pc'?'pc':'ph';let s=await phLoad(k);if(!s)s={v:1,at:0,nm:{},c:[]};
+ if(p.nm&&typeof p.nm==='object')for(const[u,v]of Object.entries(p.nm).slice(0,3000))if(okU(u))s.nm[u]=syStr(v,60);
+ const ix=new Map(s.c.map(c=>[c.k,c]));
+ for(const d of Array.isArray(p.dc)?p.dc.slice(0,2000):[])ix.delete(syStr(d,60));
+ for(const x of Array.isArray(p.c)?p.c.slice(0,2000):[]){if(!x||typeof x!=='object')continue;const kk=syStr(x.k,60);if(!kk)continue;
+  let c=ix.get(kk);if(!c)ix.set(kk,c={k:kk,t:'Conversa',g:0,v:0,a:'',m:[]});
+  if(x.hd&&typeof x.hd==='object'){const hd=syHC({...x.hd,k:kk});c.t=hd.t;c.g=hd.g;c.v=hd.v;c.a=hd.a}
+  const mm=new Map(c.m.map(e=>[e.i,e]));
+  for(const i of Array.isArray(x.r)?x.r.slice(0,6000):[])mm.delete(syStr(i,60));
+  for(const y of Array.isArray(x.m)?x.m.slice(0,6000):[]){const e=syMC(y);if(e&&e.i)mm.set(e.i,e)}
+  c.m=[...mm.values()].sort((a,b)=>a.ts-b.ts).slice(-3000)}
+ s.c=[...ix.values()].sort((a,b)=>(b.m.at(-1)?.ts||0)-(a.m.at(-1)?.ts||0));
+ const at=Date.now();s.at=at;let m=0;for(const c of s.c)m+=c.m.length;
+ S[k]={at,n:s.c.length,m};PHC[k]=s;lkPend[k]=s;clearTimeout(lkPT);lkPT=setTimeout(lkFlush,3000)}
+async function lkApply(L,p){if(!p||typeof p!=='object')throw 0;
+ syMerge({cfg:p.cfg,ct:p.ct,gr:p.gr,sv:p.sv,gal:p.gal},1);
+ const ids=a=>Array.isArray(a)?new Set(a.slice(0,2000).filter(i=>typeof i==='string'&&i.length<=60)):new Set(),ds=ids(p.dsv),dg=ids(p.dgal),sc=S.chats['#saved'];
+ if(ds.size&&sc)sc.msgs=sc.msgs.filter(m=>!ds.has(m.id));
+ if(dg.size&&S.me.gal)S.me.gal=S.me.gal.filter(g=>!dg.has(g.id));
+ if(p.c||p.dc)await lkChats(p);
+ const cur=lkSnap(),h=L.h??={},sg=p.sg&&typeof p.sg==='object'?p.sg:{};
+ for(const g of['ct','gr','sv','gal']){const a=h[g]??={},s=sg[g];if(s&&typeof s==='object')for(const k in s)if(cur[g][k]===s[k])a[k]=s[k]}
+ if(p.cfg&&sg.cfg===cur.cfg)h.cfg=cur.cfg;
+ for(const i of ds)if(h.sv)delete h.sv[i];
+ for(const i of dg)if(h.gal)delete h.gal[i];
+ lkSaveH(L);save();render()}
+const lkKey=async L=>L.k??=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:TE.encode('dsn-link-v1'),info:TE.encode('dsn-link|'+L.i)},await crypto.subtle.importKey('raw',syU(L.s),'HKDF',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+function lkWake(L){const w=L.aw;if(!w)return;
+ if(w.f){if(!L.fin)return;L.aw=null;clearTimeout(w.t);L.fin.ok?w.ok():w.no(new Error('r'))}
+ else if(L.ak>=w.w){L.aw=null;clearTimeout(w.t);w.ok()}}
+const lkNeed=(L,w,f)=>new Promise((ok,no)=>{if(!L.c?.open)return no(new Error('c'));L.aw={w,f,ok,no,t:setTimeout(()=>{L.aw=null;no(new Error('t'))},60000)};lkWake(L)});
+async function lkSend(L,x){const c=L.c,k=await lkKey(L);let u8=TE.encode(JSON.stringify(x)),z=0;
+ if(typeof CompressionStream==='function'){try{u8=await syZ(u8,1);z=1}catch{}}
+ const e=await syEnc(k,u8),n=Math.ceil(e.d.length/12000),id=syHex(6);
+ if(L.c!==c||!c.open)throw new Error('c');
+ L.cx=id;L.ak=0;L.fin=null;
+ c.send({t:'lb',x:id,n,z,iv:e.iv});
+ for(let i=0;i<n;i++){c.send({t:'ld',x:id,i,d:e.d.slice(i*12000,(i+1)*12000)});if((i+1)%16===0&&i+1<n)await lkNeed(L,i+1,0)}
+ await lkNeed(L,n,1)}
+async function lkPush(L){if(!L.ok||L.busy||!S||!L.h)return;L.busy=1;
+ try{const cur=lkSnap(),x=lkBuild(L,cur);if(x){await lkSend(L,x);L.h=cur;lkSaveH(L)}L.fails=0}
+ catch{L.fails++;if(L.ok&&L.fails<5)setTimeout(()=>lkPush(L),5000*L.fails)}
+ L.busy=0;if(L.again){L.again=0;if(L.ok)lkPush(L)}}
+function lkSched(){if(!S||!S.lk?.length)return;clearTimeout(LKT);LKT=setTimeout(()=>{for(const i in LKS){const L=LKS[i];if(!L.ok)continue;if(L.busy)L.again=1;else lkPush(L)}},1500)}
+function lkUp(L){L.ok=1;L.fails=0;L.seen=Date.now();lkPush(L)}
+async function lkData(L,c,d){if(L.c!==c||!d||typeof d!=='object')return;L.seen=Date.now();const k=await lkKey(L);if(L.c!==c)return;
+ if(!L.ok){
+  if(d.t==='lc'&&L.r==='b'&&typeof d.n==='string'&&d.n.length===22){L.nb=b64u(rnd(16));c.send({t:'lr',...await syJ(k,{n:d.n,g:L.nb,r:'b'})});return}
+  if(d.t==='lr'&&L.r==='a'&&L.nh){const o=await syP(k,d);if(o.r!=='b'||!syEq(String(o.n||''),L.nh)||typeof o.g!=='string'||o.g.length!==22)throw 0;L.nh='';c.send({t:'lo',...await syJ(k,{g:o.g,r:'a'})});lkUp(L);return}
+  if(d.t==='lo'&&L.r==='b'&&L.nb){const o=await syP(k,d);if(o.r!=='a'||!syEq(String(o.g||''),L.nb))throw 0;L.nb='';lkUp(L)}
+  return}
+ if(d.t==='lg'){c.send({t:'lh'});return}
+ if(d.t==='lh')return;
+ if(d.t==='lx'){lkDel(L.i);render();return}
+ if(d.t==='lk'&&d.x===L.cx){if(d.ok!==undefined)L.fin={ok:d.ok?1:0};else L.ak=Math.max(L.ak||0,+d.i||0);lkWake(L);return}
+ if(d.t==='lb'){if(!Number.isInteger(d.n)||d.n<1||d.n>6000||typeof d.iv!=='string'||d.iv.length>24||typeof d.x!=='string'||d.x.length>16)throw 0;L.rx={x:d.x,n:d.n,z:d.z?1:0,iv:d.iv,ch:[],sz:0,got:0};return}
+ if(d.t==='ld'&&L.rx&&d.x===L.rx.x){const r=L.rx;if(typeof d.d!=='string'||d.d.length>20000||d.i!==r.got)throw 0;r.ch.push(d.d);r.sz+=d.d.length;r.got++;if(r.sz>70e6)throw 0;
+  if(r.got%16===0&&r.got<r.n)c.send({t:'lk',x:r.x,i:r.got});
+  if(r.got===r.n){L.rx=null;let ok=0;try{let u8=await syDec(k,{iv:r.iv,d:r.ch.join('')});if(r.z)u8=await syZ(u8,0);await lkApply(L,JSON.parse(TD.decode(u8)));ok=1}catch{}if(L.c===c&&c.open)c.send({t:'lk',x:r.x,i:r.n,ok})}}}
+function lkWire(L,c,out){const o=L.c;L.c=c;L.ok=0;L.rx=null;L.fin=null;L.seen=Date.now();
+ if(L.aw){clearTimeout(L.aw.t);const w=L.aw;L.aw=null;w.no(new Error('c'))}
+ if(o&&o!==c)try{o.close()}catch{}
+ c.on('open',()=>{if(L.c!==c||out)return;L.nh=b64u(rnd(16));c.send({t:'lc',n:L.nh})});
+ c.on('data',d=>lkData(L,c,d).catch(()=>{try{c.close()}catch{}}));
+ c.on('close',()=>{if(L.c!==c)return;L.c=null;L.ok=0;if(L.aw){clearTimeout(L.aw.t);const w=L.aw;L.aw=null;w.no(new Error('c'))}});
+ c.on('error',()=>{})}
+function lkLife(L){clearTimeout(L.tm);if(L.dead||!S)return;
+ L.tm=setTimeout(()=>lkLife(L),10000);
+ let pe=L.pe;
+ if(!pe||pe.destroyed){
+  try{pe=L.pe=L.r==='a'?new Peer('dsnl-'+L.i,{config:ICE}):new Peer({config:ICE})}catch{return}
+  pe.on('open',()=>{if(L.pe===pe)lkLife(L)});
+  pe.on('connection',c=>{if(L.pe!==pe||L.r!=='a'||L.dead){try{c.close()}catch{}return}lkWire(L,c,0)});
+  pe.on('disconnected',()=>{if(L.pe===pe&&!pe.destroyed)setTimeout(()=>{try{pe.reconnect()}catch{}},3000)});
+  pe.on('error',e=>{if(L.pe!==pe)return;if(['unavailable-id','server-error','socket-error','socket-closed'].includes(e?.type))try{pe.destroy()}catch{}});
+  return}
+ if(!pe.open)return;
+ if(L.c?.open){if(L.ok){if(Date.now()-L.seen>45000){try{L.c.close()}catch{}}else L.c.send({t:'lg'})}return}
+ if(L.r==='b'&&!L.c){const c=pe.connect('dsnl-'+L.i,{reliable:true});lkWire(L,c,1);setTimeout(()=>{if(L.c===c&&!c.open)try{c.close()}catch{}},15000)}}
+function lkRun(rec,h){let L=LKS[rec.i];if(L)return L;
+ L=LKS[rec.i]={i:rec.i,s:rec.s,r:rec.r,h:h||null,ok:0,c:null,pe:null,dead:0,fails:0};
+ if(h)lkLife(L);else idb('readonly','lkh-'+rec.i).then(b=>b?dec(b):null).catch(()=>null).then(o=>{if(L.dead)return;L.h=o&&typeof o==='object'?o:{};lkLife(L)});
+ return L}
+function lkStopOne(i){const L=LKS[i];if(!L)return;L.dead=1;clearTimeout(L.tm);clearTimeout(L.ht);try{L.c?.close()}catch{}try{L.pe?.destroy()}catch{}delete LKS[i]}
+function lkStop(){Object.keys(LKS).forEach(lkStopOne)}
+function lkInit(){if(!S)return;for(const r of S.lk||[])if(r&&/^[0-9a-f]{16}$/.test(r.i)&&(r.r==='a'||r.r==='b')&&typeof r.s==='string')lkRun(r)}
+function lkAdd(rec,sn){const old=(S.lk||[]).filter(x=>x.i!==rec.i&&rec.d&&x.d===rec.d);
+ old.forEach(x=>{lkStopOne(x.i);dtx(st=>{st.delete('lkh-'+x.i)}).catch(()=>{})});
+ S.lk=(S.lk||[]).filter(x=>x.i!==rec.i&&!(rec.d&&x.d===rec.d));S.lk.push(rec);
+ const f=lkSnap();save();lkSaveH(lkRun(rec,{...f,c:sn?.c||f.c}))}
+function lkDel(i){lkStopOne(i);S.lk=(S.lk||[]).filter(r=>r.i!==i);dtx(st=>{st.delete('lkh-'+i)}).catch(()=>{});save()}
+const lkList=()=>{const l=S.lk||[];return l.length?`<p style="font-size:15px">🔗 Sincronização automática ativa com ${l.length} aparelho(s).</p>${l.map(r=>`<div class="row"><span style="flex:1;font-size:14px">${LKS[r.i]?.ok?'🟢 Conectado agora':'⚪ Aguardando o outro aparelho'} · ${r.r==='a'?'este computador':'este celular'}</span><button data-a="lkoff" data-i="${esc(r.i)}">Desativar</button></div>`).join('')}`:''};
+addEventListener('pagehide',()=>{lkFlush()});document.addEventListener('visibilitychange',()=>{if(document.hidden)lkFlush()});
 function syGuestAsk(s){SYG=s;if(s.u!==ME())return warn('Este QR Code é do usuário @'+esc(s.u)+', mas este aparelho está com @'+esc(ME())+'. Entre na mesma conta nos dois aparelhos.');
  modal(syForm('📱 Sincronizar com o computador','Confirme seu usuário e senha. Eles precisam ser os mesmos do computador.','dsyggo','Sincronizar'))}
 async function syGuestGo(){const s=SYG;if(!s)return;const u=clean($('#syu').value),pw=$('#syp').value;
@@ -2997,23 +3139,23 @@ async function syGuestGo(){const s=SYG;if(!s)return;const u=clean($('#syu').valu
  if(!pw)return err('Informe a senha');
  err('Verificando…');if(!await syPw(pw))return err('Senha incorreta');
  err('');syGuestRun(s,await syKey(pw,ME()))}
-function syGuestRun(s,key){let fin=0,pe,to=0,rt=0,rx=null,sent=0;
+function syGuestRun(s,key){let fin=0,pe,to=0,rt=0,rx=null,sent=0,cn=null,lk0=null;
  const fail=t=>{if(fin)return;fin=1;clearTimeout(to);clearTimeout(rt);sySay('');err(t);try{pe?.destroy()}catch{}};
- const done=r=>{if(fin)return;fin=1;clearTimeout(to);clearTimeout(rt);setTimeout(()=>{try{pe.destroy()}catch{}},1500);render();
-  modal(`<h3>✅ Sincronização concluída</h3><p>${sent} conversa(s) deste celular foram enviadas ao computador.</p>${r?`<p>${r.n} conversa(s) e ${r.m} mensagem(ns) do computador foram recebidas.</p>${syMgTxt(r.mg)}<button class="pri" data-a="pcv">Ver conversas no computador</button>`:'<p>O computador não devolveu os dados dele. Sincronize de novo.</p>'}<button data-a="x">Fechar</button>`)};
+ const done=r=>{if(fin)return;fin=1;clearTimeout(to);clearTimeout(rt);setTimeout(()=>{try{pe.destroy()}catch{}},1500);let lkOn=0;if(r&&lk0){lkAdd({...lk0,r:'b'},cn?.lksn);lkOn=1}render();
+  modal(`<h3>✅ Sincronização concluída</h3><p>${sent} conversa(s) deste celular foram enviadas ao computador.</p>${lkOn?lkTxt():''}${r?`<p>${r.n} conversa(s) e ${r.m} mensagem(ns) do computador foram recebidas.</p>${syMgTxt(r.mg)}<button class="pri" data-a="pcv">Ver conversas no computador</button>`:'<p>O computador não devolveu os dados dele. Sincronize de novo.</p>'}<button data-a="x">Fechar</button>`)};
  const arm=()=>{clearTimeout(rt);rt=setTimeout(()=>done(null),30000)};
  to=setTimeout(()=>fail('Não foi possível conectar ao computador. Confira se o QR Code ainda está na tela.'),25000);
  try{pe=new Peer({config:ICE})}catch{return fail('Não foi possível iniciar a conexão.')}
  sySay('Conectando ao computador…');
  pe.on('error',e=>fail('Falha de conexão ('+(e?.type||'erro')+').'));
- pe.on('open',()=>{const c=pe.connect(s.sid,{reliable:true}),g=b64u(rnd(12));let ok=0;
+ pe.on('open',()=>{const c=pe.connect(s.sid,{reliable:true}),g=b64u(rnd(12));cn=c;let ok=0;
   c.on('error',()=>fail('Falha de conexão com o computador.'));
   c.on('close',()=>{if(c.aw){const w=c.aw;c.aw=null;w.no(new Error('c'))}fail('A conexão com o computador foi encerrada.')});
   c.on('data',async d=>{if(!d||typeof d!=='object')return;
    try{
-    if(d.t==='ch'&&!c.au&&typeof d.n==='string'&&d.n.length===22){c.au=1;clearTimeout(to);c.send({t:'au',...await syJ(key,{u:ME(),k:s.tok,a:d.n,g})})}
+    if(d.t==='ch'&&!c.au&&typeof d.n==='string'&&d.n.length===22){c.au=1;clearTimeout(to);c.send({t:'au',...await syJ(key,{u:ME(),k:s.tok,a:d.n,g,d:didOf()})})}
     else if(d.t==='no')fail('O computador recusou: o usuário ou a senha não conferem com os do computador.');
-    else if(d.t==='ok'&&!ok){const r=await syP(key,d);if(r.g!==g)return fail('Não foi possível confirmar a identidade do computador.');ok=1;sySay('🔐 Autenticado. Preparando dados…');await syUp(c,key,'ph',0)}
+    else if(d.t==='ok'&&!ok){const r=await syP(key,d);if(r.g!==g)return fail('Não foi possível confirmar a identidade do computador.');ok=1;if(r.lk&&/^[0-9a-f]{16}$/.test(String(r.lk.i))&&typeof r.lk.s==='string'&&r.lk.s.length===44)lk0={i:r.lk.i,s:r.lk.s,d:String(r.d||'').replace(/[^0-9a-f]/g,'').slice(0,16)};sySay('🔐 Autenticado. Preparando dados…');await syUp(c,key,'ph',0)}
     else if(d.t==='sa'){c.ak=Math.max(c.ak||0,+d.i||0);if(c.aw&&c.ak>=c.aw.n){const w=c.aw;c.aw=null;w.ok()}}
     else if(d.t==='sf'&&ok&&!c.sf){c.sf=1;sent=+d.n||0;sySay('Recebendo os dados do computador…');arm()}
     else if(d.t==='sb'&&c.sf&&!rx){if(!Number.isInteger(d.n)||d.n<1||d.n>6000||typeof d.iv!=='string'||d.iv.length>24)throw 0;rx={n:d.n,z:d.z?1:0,iv:d.iv,ch:[],sz:0,got:0};arm()}
@@ -3022,7 +3164,7 @@ function syGuestRun(s,key){let fin=0,pe,to=0,rt=0,rx=null,sent=0;
      sySay('Recebendo do computador… '+Math.round(100*rx.got/rx.n)+'%');
      if(rx.got===rx.n){const q=rx;rx=null;clearTimeout(rt);let u8=await syDec(key,{iv:q.iv,d:q.ch.join('')});if(q.z)u8=await syZ(u8,0);const r=await syStore(JSON.parse(TD.decode(u8)));c.send({t:'sg'});done(r)}}
    }catch{fail('Falha durante a sincronização.')}})})}
-async function syUp(c,key,dv,fin){let j=JSON.stringify(syPack(0,dv));if(j.length>40e6)j=JSON.stringify(syPack(1,dv));
+async function syUp(c,key,dv,fin){c.lksn=lkSnap();let j=JSON.stringify(syPack(0,dv));if(j.length>40e6)j=JSON.stringify(syPack(1,dv));
  let u8=TE.encode(j),z=0;
  if(typeof CompressionStream==='function'){try{u8=await syZ(u8,1);z=1}catch{}}
  const e=await syEnc(key,u8),n=Math.ceil(e.d.length/12000),need=k=>new Promise((ok,no)=>{if((c.ak||0)>=k)return ok();const t=setTimeout(()=>{c.aw=null;no(new Error('t'))},30000);c.aw={n:k,ok:()=>{clearTimeout(t);ok()},no:x=>{clearTimeout(t);no(x)}}});
@@ -3060,12 +3202,13 @@ Object.assign(act,{
  lpo(b){const u=b.dataset.u;if(ytId(u))return ytOpen(u);window.open(u,'_blank','noopener,noreferrer')},
  ytx(b){const v=b.closest('.vbox');v.classList.toggle('big');b.textContent=v.classList.contains('big')?'⤡':'⤢'},
  yto(b){window.open(b.closest('.vbox').dataset.u,'_blank','noopener,noreferrer')},
- dsy(){const mb=matchMedia('(max-width:720px)').matches||isTouch(),l=S.ph||S.pc;modal(`<h3>🔄 Sincronizar tudo</h3><p class="dim" style="font-size:15px">Sincroniza celular e computador nos dois sentidos: perfil, configurações, contatos, grupos, anotações salvas e galeria são combinados nos dois aparelhos. As conversas de cada aparelho ficam disponíveis no outro, em “Conversas no computador” (no celular) e “Conversas no smartphone” (no computador). Os dois aparelhos precisam estar com o mesmo usuário e a mesma senha, conferidos nos dois lados.</p>${mb?'':'<button class="pri" data-a="dsyh">💻 Computador: mostrar QR Code</button>'}${mb?'<button class="pri" data-a="dsyg">📱 Celular: escanear QR Code</button>':''}${l?`<p class="dim" style="font-size:14px">Última sincronização: ${dt(l.at)} · ${l.n} conversa(s) ${S.ph?'do celular':'do computador'}.</p>`:''}<p id="er" class="er"></p>`)},
+ dsy(){const mb=matchMedia('(max-width:720px)').matches||isTouch(),l=S.ph||S.pc;modal(`<h3>🔄 Sincronizar tudo</h3><p class="dim" style="font-size:15px">Sincroniza celular e computador nos dois sentidos: perfil, configurações, contatos, grupos, anotações salvas e galeria são combinados nos dois aparelhos. As conversas de cada aparelho ficam disponíveis no outro, em “Conversas no computador” (no celular) e “Conversas no smartphone” (no computador). Os dois aparelhos precisam estar com o mesmo usuário e a mesma senha, conferidos nos dois lados. Na primeira vez tudo é sincronizado; depois disso o app passa a sincronizar sozinho, enviando só o que mudou, sem precisar do QR Code de novo.</p>${mb?'':'<button class="pri" data-a="dsyh">💻 Computador: mostrar QR Code</button>'}${mb?'<button class="pri" data-a="dsyg">📱 Celular: escanear QR Code</button>':''}${l?`<p class="dim" style="font-size:14px">Última sincronização: ${dt(l.at)} · ${l.n} conversa(s) ${S.ph?'do celular':'do computador'}.</p>`:''}${lkList()}<p id="er" class="er"></p>`)},
  dsyh(){modal(syForm('💻 Sincronizar com o celular','Confirme seu usuário e senha para gerar o QR Code.','dsyhg','Gerar QR Code'))},
  dsyhg(){syHostGo()},
  dsyg(){act.qrscan()},
  dsyggo(){syGuestGo()},
  dsycx(){syStop();act.x()},
+ lkoff(b){const i=b.dataset.i;if(!/^[0-9a-f]{16}$/.test(i||''))return;try{if(LKS[i]?.ok)LKS[i].c.send({t:'lx'})}catch{}lkDel(i);act.dsy()},
  phv(){phOpen('ph')},
  pcv(){phOpen('pc')},
  phc(b){phChat(+b.dataset.i,b.dataset.s)},
