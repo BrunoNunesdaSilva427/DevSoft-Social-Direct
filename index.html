@@ -718,8 +718,8 @@ html[data-t=exercito] .bd,html[data-t=pf] .bd{border-radius:3px!important}
 .wbb{white-space:nowrap;flex:none}
 .wbw{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;cursor:pointer;overflow:hidden}
 .wbw small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wbt{flex:none;display:flex;flex-direction:column;text-align:right;line-height:1.25}
-.wbt small{text-transform:capitalize}
+.wbtm{flex:none;display:flex;flex-direction:column;text-align:right;line-height:1.25}
+.wbtm small{text-transform:capitalize}
 .wbm{color:var(--br);font-weight:600}
 .md.wmp{width:min(96vw,1180px);height:min(92dvh,860px);max-height:none;padding:12px 14px;gap:8px}
 .wmi{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -728,6 +728,8 @@ html[data-t=exercito] .bd,html[data-t=pf] .bd{border-radius:3px!important}
 .wmi small{text-transform:capitalize}
 .wmf{flex:1;min-height:0;width:100%;border:0;border-radius:10px;background:#000}
 .wmb{text-align:right}.wmb a{color:var(--ac2)}
+.nwl{display:block;text-align:center;padding:10px 14px;margin:2px 10px 0;border-radius:999px;background:var(--ac);color:var(--on);text-decoration:none;font-weight:600}
+.nwt{font-size:1.15em;line-height:1.35;color:var(--br);font-weight:600}
 </style>
 </head>
 <body>
@@ -1833,9 +1835,9 @@ const act={reg,login,...ACT2,...ACT3,...ACT4,...ACT5,...ACT6,
  open(b){const ch=S.chats[cur],m=ch.msgs.find(x=>x.id===b.dataset.id),t=m.txt,i=m.img;m.txt=m.img='';m.gone=1;
   const c=conns[ch.key];if(c?.open)c.send({t:'seen',id:m.id});else m.sn=1;save();render();
   modal(`${i?`<img class="big" src="${esc(i)}">`:''}<p>${esc(t)}</p><p class="dim">Ao fechar, a mensagem some para sempre.</p><button class="pri" data-a="x">Fechar</button>`,1)},
- new(){dir();modal(`<h3>Nova conversa</h3><button class="pri" data-a="alink">🔗 Compartilhar meu link de contato</button><button class="pri" data-a="qrscan">📷 Escanear QR Code</button><button data-a="qrme">📱 Meu QR Code</button><input id="nu" placeholder="usuário do contato" autocapitalize="off"><button class="pri" data-a="addc">Iniciar conversa</button><h3>Buscar perfis públicos</h3><input id="sq" placeholder="nome, usuário ou bio"><div id="sr" class="dim">Digite para buscar</div><h3>Novo grupo</h3><input id="gn" placeholder="nome do grupo"><input id="gm" placeholder="usuários separados por vírgula"><button class="pri" data-a="addg">Criar grupo</button><p id="er" class="er"></p>${ctl()}`)},
+ new(){dir();modal(`<h3>Nova conversa</h3><button class="pri" data-a="alink">🔗 Compartilhar meu link de contato</button><button class="pri" data-a="qrscan">📷 Escanear QR Code</button><button data-a="qrme">📱 Meu QR Code</button><input id="nu" placeholder="usuário do contato" autocapitalize="off"><button class="pri" data-a="addc">Iniciar conversa</button><h3>Buscar perfis públicos</h3><input id="sq" placeholder="nome, usuário ou bio"><div id="sr" class="dim">Digite para buscar</div><h3>Novo grupo</h3><input id="gn" placeholder="nome do grupo"><input id="gmem" placeholder="usuários separados por vírgula"><button class="pri" data-a="addg">Criar grupo</button><p id="er" class="er"></p>${ctl()}`)},
  addc(){const u=clean($('#nu').value);if(!okU(u)||u===ME())return err('Usuário inválido');addC(u);S.chats[u]??={key:u,msgs:[]};act.x();openChat(u);tick()},
- async addg(){const n=$('#gn').value.trim(),ms=[...new Set($('#gm').value.split(',').map(clean).filter(x=>okU(x)&&x!==ME()))];if(!n||!ms.length)return err('Informe o nome e ao menos um membro');
+ async addg(){const n=$('#gn').value.trim(),ms=[...new Set($('#gmem').value.split(',').map(clean).filter(x=>okU(x)&&x!==ME()))];if(!n||!ms.length)return err('Informe o nome e ao menos um membro');
   const mh=await modScan({t:[n]});if(mh)return modOutHit(mh,'nome do grupo',()=>act.x());const k='g-'+uid().slice(0,8),ch=S.chats[k]={key:k,g:1,name:n,members:[ME(),...ms].slice(0,50),adm:[ME()],own:ME(),mods:[],mut:[],ban:[],cfg:{},desc:'',av:'',v:0,msgs:[]};ms.forEach(u=>S.contacts[u]??={name:u});
   ch.msgs.push({id:uid(),from:ME(),ts:Date.now(),sys:1,txt:`👥 Você criou o grupo “${n}”`});gpush(ch);act.x();openChat(k);tick()},
  info(){const ch=S.chats[CK()];if(ch.g)return ginfo(ch);
@@ -1942,7 +1944,7 @@ const fnxo=()=>{const o=FQ.o;if(!FQ.nx||FQ.nx.length!==o.length||FQ.nx.some(k=>!
 const fat=j=>{const o=FQ.o,n=o.length;if(j===0)return o[FQ.i];if(j>0)return FQ.i<n-1?o[FQ.i+1]:fnxo()[0];return o[(FQ.i-1+n)%n]};
 function fdraw(){const b=$('#fbn');if(b)b.textContent=S.fn||'';const e=$('#fd');if(!e||FD.on||FD.busy)return;
  const now=Date.now(),l=Object.entries(S.feed).filter(([,p])=>p.exp>now&&(p.a===ME()||isC(p.a)&&!S.fmute[p.a])).sort((a,b)=>b[1].ts-a[1].ts).map(x=>x[0]),mu=Object.keys(S.fmute);
- fsync(l.concat(adk(l.length)));const n=FQ.o.length,sl=j=>{const k=fat(j);return`<div class="fs">${k&&S.feed[k]?fpost(k,S.feed[k],now):isFad(k)?adH(j===0):''}</div>`};
+ nwLoad();fsync(l.concat(adk(l.length),nwk()));const n=FQ.o.length,sl=j=>{const k=fat(j);return`<div class="fs">${k&&S.feed[k]?fpost(k,S.feed[k],now):isFad(k)?adH(j===0):isNw(k)?nwH(k):''}</div>`};
  const h=`<header><button data-a="fclose">←</button><b>Feed</b><small class="dim">${n?FQ.i+1+' / '+n:''}</small><button class="pri" data-a="fnew">＋ Publicar</button></header>`+(n?`<div id="fv"><div id="ftr">${sl(-1)}${sl(0)}${sl(1)}</div>${n>1?'<button class="fnv l" data-a="fprev" title="Anterior (←)" aria-label="Anterior">‹</button><button class="fnv r" data-a="fnext" title="Próxima (→)" aria-label="Próxima">›</button>':''}</div>`:'<div style="text-align:center;padding:30px"><p class="dim">Nada no feed por enquanto.</p></div>')+(mu.length?`<div class="fp po-s" style="flex:none;width:calc(100% - 16px);max-height:96px;overflow:auto">Silenciados: ${mu.map(u=>`<button data-a="fun" data-u="${esc(u)}">${nmH(u)} · reativar</button>`).join('')}</div>`:'');
  if(h!==e._h&&(!e._h||![...e.querySelectorAll('video')].some(v=>!v.paused&&!v.ended))){const sc=e.querySelector('.fs:nth-child(2)')?.scrollTop||0,same=e._k===FQ.o[FQ.i];e.innerHTML=e._h=h;e._k=FQ.o[FQ.i];const s2=e.querySelector('.fs:nth-child(2)');if(s2&&same)s2.scrollTop=sc;fobs(e);if(n>1)swHint('f');e.querySelectorAll('ins.adsbygoogle').forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{}})}}
 const fsnap=t=>{t.style.transition='transform .22s ease';t.style.transform='';setTimeout(()=>{if(t.isConnected)t.style.transition=''},240)};
@@ -2890,7 +2892,7 @@ const WBU='https://brunonunesdasilva427.github.io/DevSoft-World-Viewer/';
 const WBK={0:['☀️','Céu limpo'],1:['🌤️','Quase limpo'],2:['⛅','Parcialmente nublado'],3:['☁️','Nublado'],45:['🌫️','Neblina'],48:['🌫️','Neblina'],51:['🌦️','Garoa fraca'],53:['🌦️','Garoa'],55:['🌦️','Garoa forte'],56:['🌧️','Garoa congelante'],57:['🌧️','Garoa congelante'],61:['🌧️','Chuva fraca'],63:['🌧️','Chuva'],65:['🌧️','Chuva forte'],66:['🌧️','Chuva congelante'],67:['🌧️','Chuva congelante'],71:['🌨️','Neve fraca'],73:['🌨️','Neve'],75:['🌨️','Neve forte'],77:['🌨️','Grãos de neve'],80:['🌦️','Pancadas fracas'],81:['🌧️','Pancadas de chuva'],82:['⛈️','Pancadas fortes'],85:['🌨️','Pancadas de neve'],86:['🌨️','Pancadas de neve'],95:['⛈️','Trovoada'],96:['⛈️','Trovoada com granizo'],99:['⛈️','Trovoada com granizo']};
 let WB={},wbBusy=0,wbTry=0,wbErr='';
 try{WB=JSON.parse(localStorage.getItem('ds_wb')||'{}')||{}}catch{WB={}}
-const wbHead=()=>`<button class="pri wbb" data-a="wmap" title="Ver mapa mundial">🌍 Ver mapa mundial</button><div class="wbw" id="wbW" data-a="wloc" title="Atualizar clima"></div><div class="wbt" id="wbT"></div>`;
+const wbHead=()=>`<button class="pri wbb" data-a="wmap" title="Ver mapa mundial">🌍 Ver mapa mundial</button><div class="wbw" id="wbW" data-a="wloc" title="Atualizar clima"></div><div class="wbtm" id="wbT"></div>`;
 const wbPos=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('sem'));navigator.geolocation.getCurrentPosition(q=>ok(q.coords),no,{timeout:12000,maximumAge:3600000})});
 async function wbLoad(){
  if(wbBusy)return;wbBusy=1;wbTry=Date.now();
@@ -2921,6 +2923,46 @@ function wbTick(){
 act.wloc=()=>{wbErr='';wbLoad();wbTick()};
 act.wmap=()=>{modal(`<h3>🌍 Mapa mundial</h3><div class="wmi"><div id="wbPW"></div><div id="wbPT"></div></div><iframe class="wmf" src="${WBU}" title="DevSoft World Viewer" allow="geolocation; fullscreen; clipboard-write" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"></iframe><div class="wmb"><a href="${WBU}" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>`);$('#mo .md').classList.add('wmp');wbTick()};
 setInterval(wbTick,1000);
+act.nwre=()=>{NW.try=0;NW.at=0;nwLoad();fdraw()};
+const NW={items:[],at:0,try:0,busy:0,city:''};
+try{Object.assign(NW,JSON.parse(localStorage.getItem('ds_nw')||'{}'))}catch{}
+NW.busy=0;
+const isNw=k=>typeof k==='string'&&k.startsWith('nw#');
+const nwk=()=>NW.items.length?NW.items.map((_,i)=>'nw#'+i):['nw#e'];
+const nwHome='https://news.google.com/home?hl=pt-BR&gl=BR&ceid=BR:pt-419';
+const nwBR='https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419';
+const nwGeo=c=>`https://news.google.com/rss/headlines/section/geo/${encodeURIComponent(c)}?hl=pt-BR&gl=BR&ceid=BR:pt-419`;
+const nwTo=()=>{try{return AbortSignal.timeout(8000)}catch{return undefined}};
+const nwSplit=(t,src)=>{t=String(t||'').trim();let s=String(src||'').trim();if(s&&t.endsWith(' - '+s))return[t.slice(0,-s.length-3),s];const i=t.lastIndexOf(' - ');if(!s&&i>0)return[t.slice(0,i),t.slice(i+3)];return[t,s]};
+const nwOk=l=>/^https?:\/\//i.test(l);
+function nwParse(x){
+ const d=new DOMParser().parseFromString(x,'text/xml');
+ return[...d.querySelectorAll('item')].map(i=>{const[t,s]=nwSplit(i.querySelector('title')?.textContent,i.querySelector('source')?.textContent),l=(i.querySelector('link')?.textContent||'').trim(),ts=Date.parse(i.querySelector('pubDate')?.textContent||'');return{t,s,l,ts:isNaN(ts)?0:ts}}).filter(x=>x.t&&nwOk(x.l))
+}
+async function nwFetch(u){
+ const px=[[x=>`https://api.allorigins.win/raw?url=${encodeURIComponent(x)}`,0],[x=>`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(x)}`,0],[x=>`https://api.allorigins.win/get?url=${encodeURIComponent(x)}`,1],[x=>`https://corsproxy.io/?url=${encodeURIComponent(x)}`,0],[x=>`https://thingproxy.freeboard.io/fetch/${x}`,0]];
+ for(const[f,j]of px){try{const r=await fetch(f(u),{signal:nwTo()});if(!r.ok)continue;let t=await r.text();if(j)t=JSON.parse(t).contents||'';const a=nwParse(t);if(a.length)return a}catch{}}
+ try{const r=await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(u)}`,{signal:nwTo()});const j=await r.json();if(j?.items?.length)return j.items.map(i=>{const[t,s]=nwSplit(i.title,'');const ts=Date.parse(String(i.pubDate||'').replace(' ','T')+'Z');return{t,s,l:String(i.link||'').trim(),ts:isNaN(ts)?0:ts}}).filter(x=>x.t&&nwOk(x.l))}catch{}
+ return[]
+}
+async function nwLoad(){
+ if(NW.busy)return;
+ const city=(WB.place||'').split(' · ')[0],n=Date.now();
+ if(!(n-(NW.at||0)>9e5||(city&&city!==NW.city))||n-(NW.try||0)<6e4)return;
+ NW.busy=1;NW.try=n;
+ let a=[];
+ if(city)a=await nwFetch(nwGeo(city));
+ if(a.length<8){const b=await nwFetch(nwBR),s=new Set(a.map(x=>x.l));a=a.concat(b.filter(x=>!s.has(x.l)))}
+ a=a.slice(0,20);
+ if(a.length){NW.items=a;NW.at=Date.now();NW.city=city;try{localStorage.setItem('ds_nw',JSON.stringify({items:NW.items,at:NW.at,city:NW.city}))}catch{}}
+ NW.busy=0;
+ if($('#fd'))fdraw()
+}
+function nwH(k){
+ if(k==='nw#e')return`<div class="fp"><div class="po-h"><span class="av">📰</span><div><b>Google Notícias</b><small class="dim">Brasil</small></div></div><div class="po-t nwt">${NW.busy?'Carregando as notícias da sua região…':'Não consegui carregar as notícias aqui dentro do app.'}</div><a class="nwl" href="${esc(nwHome)}" target="_blank" rel="noopener noreferrer">Abrir Google Notícias ↗</a>${NW.busy?'':'<button class="nwl" data-a="nwre" style="border:0;width:calc(100% - 20px);cursor:pointer;background:var(--s2);color:var(--br);margin-top:6px">Tentar de novo</button>'}<div style="height:10px"></div></div>`;
+ const it=NW.items[+k.slice(3)];if(!it)return'';
+ return`<div class="fp"><div class="po-h"><span class="av">📰</span><div><b>${esc(it.s||'Google Notícias')}</b><small class="dim">Google Notícias${it.ts?' · '+dt(it.ts):''}</small></div></div><div class="po-t nwt">${esc(it.t)}</div><a class="nwl" href="${esc(it.l)}" target="_blank" rel="noopener noreferrer">Ler matéria ↗</a><div style="height:10px"></div></div>`
+}
 boot();
 </script>
 </body>
