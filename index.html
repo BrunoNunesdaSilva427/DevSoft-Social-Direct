@@ -770,7 +770,37 @@ html[data-t=exercito] .bd,html[data-t=pf] .bd{border-radius:3px!important}
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const av=(s,n,c='av')=>s?`<img class="${c}" src="${esc(s)}">`:`<div class="${c}">${esc([...(n||'?')][0].toUpperCase())}</div>`;
-let IMP,S,K,P,cur,pend='',tmpAv='',conns={},sent={},tryAt={},tmr,sv,lockM,shown,pendF,selF,selC,LR=0,sb,MK=null;
+const DVS={},DCH={},DHD={},DLA={},DCT={},DPT={},STB={};let SLOT=0,SLF=0,DPN='';
+const devSlotPref=()=>{try{return Math.min(3,Math.max(0,+localStorage.getItem('dsSL')||0))}catch{return 0}};
+const MDL=()=>{try{return localStorage.getItem('dsMD')==='1'}catch{return false}};
+const pidS=(u,s)=>'dsn-'+u+(s?'-'+s:'');
+const devStub=u=>STB[u]??={open:false,u,send(){},close(){}};
+const devOpenList=u=>Object.entries(DVS[u]||{}).filter(([,c])=>c.open);
+function devPick(u){
+ const o=devOpenList(u);if(!o.length)return undefined;if(o.length===1)return o[0][1];
+ const m=DVS[u];if(DCH[u]!==undefined&&m[DCH[u]]?.open)return m[DCH[u]];
+ if(DHD[u])return devStub(u);
+ if(DLA[u]!==undefined&&m[DLA[u]]?.open)return m[DLA[u]];
+ return o[0][1];
+}
+const devAny=u=>devOpenList(u).length>0;
+const devAll=()=>Object.values(DVS).flatMap(m=>Object.values(m)).filter(c=>c.open);
+const devNeed=u=>{if(DHD[u])return false;const o=devOpenList(u);return o.length>1&&!(DCH[u]!==undefined&&DVS[u][DCH[u]]?.open)};
+function devAdd(u,c){const m=DVS[u]??={},sl=c.sl|0,had=!!m[sl]?.open;m[sl]=c;if(!had){delete DCH[u];if(devOpenList(u).length===1)DLA[u]=sl}}
+function devDel(c){const u=c.u,sl=c.sl|0,m=DVS[u];if(!m||m[sl]!==c)return false;delete m[sl];if(DCH[u]===sl)delete DCH[u];if(DLA[u]===sl)delete DLA[u];
+ if(DHD[u]&&devOpenList(u).length<2){delete DHD[u];const k=DCT[u];delete DCT[u];if(DPN===u){DPN='';try{act.x()}catch{}}if(k)setTimeout(k,50)}
+ if(!Object.keys(m).length)delete DVS[u];return true}
+function devNm(u,s,c){const l=devOpenList(u),same=l.filter(([,x])=>(x.dvn||'')===(c.dvn||'')).length>1;return (c.dvn||(+s?'Outro aparelho':'Aparelho principal'))+(same?' · #'+(+s+1):'')}
+const devSelfName=()=>{const a=navigator.userAgent||'';if(typeof window!=='undefined'&&window.AppInventor)return '📱 App';return /Android/i.test(a)?'📱 Android':/iPhone|iPad|iPod/i.test(a)?'📱 iPhone':/Windows/i.test(a)?'💻 Windows':/Macintosh|Mac OS/i.test(a)?'💻 Mac':/Linux|X11|CrOS/i.test(a)?'💻 Linux':matchMedia('(pointer:coarse)').matches?'📱 Celular':'💻 Computador'};
+const devProxy=()=>new Proxy({},{
+ get(t,k){return typeof k==='string'?devPick(k):Reflect.get(t,k)},
+ set(t,k,c){if(typeof k==='string'&&c&&typeof c==='object'){c.u=c.u||k;devAdd(k,c)}return true},
+ deleteProperty(){return true},
+ has(t,k){return typeof k==='string'&&devAny(k)},
+ ownKeys(){return Object.keys(DVS).filter(devAny)},
+ getOwnPropertyDescriptor(t,k){const v=typeof k==='string'?devPick(k):undefined;return v?{value:v,enumerable:true,configurable:true,writable:true}:undefined}
+});
+let IMP,S,K,P,cur,pend='',tmpAv='',conns=devProxy(),sent={},tryAt={},tmr,sv,lockM,shown,pendF,selF,selC,LR=0,sb,MK=null;
 const CK=()=>MK||cur;const isT=u=>!!S?.trust?.[u],trElig=k=>{const c=S?.chats?.[k];return!!c&&!c.g&&!c.sv&&!c.ad&&okU(k)},trBtn=k=>`<button data-a="tr1">${isT(k)?'🙅 Remover como pessoa confiável':'🤝 Marcar como pessoa confiável'}</button>`;
 const pid=u=>'dsn-'+u,uid=()=>crypto.randomUUID(),ME=()=>S.me.u,clean=v=>v.trim().toLowerCase().replace(/^@/,''),okU=u=>/^[a-z0-9_]{3,20}$/.test(u);
 const tm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),dt=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
@@ -779,7 +809,7 @@ const put=(e,h)=>{const k=h.replace(/(class="mk"[^>]*>)[^<]*/g,'$1');if(e._k!==k
 const tools=v=>$('#comp')?.classList.toggle('tools',v);
 const st=t=>{const e=$('#stat');if(e)e.textContent=t},err=m=>{const e=$('#er');if(e)e.textContent=m};
 const MASK={},SALT=crypto.getRandomValues(new Uint8Array(8)).join('');
-const on=u=>conns[u]?.open,isC=u=>!!S.contacts[u]?.ok&&!S.blocked[u],dn=u=>S.contacts[u]?.mk?(MASK[u]||'············'):(S.contacts[u]?.name||u),ttl=ch=>ch.g?ch.name:dn(ch.key);
+const on=u=>devAny(u),isC=u=>!!S.contacts[u]?.ok&&!S.blocked[u],dn=u=>S.contacts[u]?.mk?(MASK[u]||'············'):(S.contacts[u]?.name||u),ttl=ch=>ch.g?ch.name:dn(ch.key);
 const nmH=u=>S.contacts[u]?.mk?`<span class="mk" data-u="${esc(u)}">${dn(u)}</span>`:esc(dn(u)),ttlH=ch=>ch.g?esc(ch.name):nmH(ch.key);
 setInterval(async()=>{const us=[...new Set([...document.querySelectorAll('.mk')].map(e=>e.dataset.u))];for(const u of us)MASK[u]=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+u+Math.floor(Date.now()/1000))))].slice(0,6).map(b=>b.toString(16).padStart(2,'0')).join('');document.querySelectorAll('.mk').forEach(e=>e.textContent=MASK[e.dataset.u])},1000);
 const okImg=s=>/^data:image\/(jpeg|png|webp|gif);base64,/.test(s)?s:'';
@@ -961,23 +991,24 @@ function secure(c){const raw=c.send.bind(c);c.sn=c.rn=0;c.q=c.rq=Promise.resolve
  c.on('data',d=>c.rq=c.rq.then(()=>unseal(c,d)).then(x=>x&&onData(c,x)).catch(()=>{}))}
 async function start(isNew){if(S.ban||modLocalBan()?.u===S.me.u){if(!S.ban)S.ban=modLocalBan();return banScreen()}await idInit();navigator.storage?.persist?.()?.catch?.(()=>{});if(thPick)S.me.theme=thPick;if(mdPick)S.me.mode=mdPick;if(S.me.theme==='escuro'){S.me.theme='claro';S.me.mode??='dark'}thPick=mdPick='';setTheme(S.me.theme,S.me.mode);applyLay();applyCol(S.me.col);save();S.blocked??={};S.trust??={};S.circ??={};CIRD.forEach(([id,n])=>S.circ[id]??={id,name:n,m:[]});S.req??={};S.feed??={};S.fmute??={};S.fdel??={};S.rej??={};S.thr??=[];S.thc??={};S.thSeen??=0;if(!S.rv){Object.values(S.chats).forEach(c=>{if(!c.g)(S.contacts[c.key]??={name:c.key}).ok=1});S.rv=1}S.folders??={};S.me.gal??=[];S.my??=[];S.mc??=[];S.stv??={};S.sdel??={};Object.values(S.chats).forEach(c=>{if(c.g&&!c.adm){c.adm=[c.members[0]];c.v=0}});Object.values(S.chats).forEach(c=>{if(!c.g&&c.msgs.some(m=>m.from===ME()))(S.contacts[c.key]??={name:c.key}).ok=1});Object.values(S.chats).forEach(c=>c.msgs.forEach(m=>{if(m.at&&m.ts!==m.at){m.ts=m.at;if(Object.values(m.ack||{}).some(Boolean))m.go=1}}));if(S.me.pub||S.me.pubd)dir();
  if(!$('.app'))shell();
- P=new Peer(pid(ME()),{config:ICE});
- P.on('open',()=>{st('online');tick()});
+ if(!SLF)SLOT=devSlotPref();
+ P=new Peer(pidS(ME(),SLOT),{config:ICE});
+ P.on('open',()=>{SLF=0;try{localStorage.setItem('dsSL',String(SLOT));if(SLOT>0)localStorage.setItem('dsMD','1')}catch{}st('online');tick()});
  P.on('connection',wire);
  P.on('disconnected',()=>{st('reconectando…');setTimeout(()=>!P.destroyed&&P.reconnect(),3000)});
  P.on('error',e=>{if(e.type==='unavailable-id'){P.destroy();if(isNew){indexedDB.deleteDatabase('dsn');S=null;authView('reg','Esse usuário já está em uso. Escolha outro.');return}
-  st('usuário ocupado, tentando de novo…');setTimeout(()=>start(),5000)}else if(e.type!=='peer-unavailable')st('sem conexão')});
+  const w=devSlotNext();if(w){st('conectando este aparelho…');setTimeout(()=>start(),w)}else{st('usuário ocupado, tentando de novo…');setTimeout(()=>start(),5000)}}else if(e.type!=='peer-unavailable')st('sem conexão')});
  render();clearInterval(tmr);tmr=setInterval(tick,6000);bkInit();doHash();ntfInit();wpReg();modInit();askRem()}
-function wire(c){if(!/^dsn-[a-z0-9_]{3,20}$/.test(c.peer)){c.close();return}c.u=c.peer.slice(4);if(S.blocked[c.u]){c.close();return}
+function wire(c){const pm=/^dsn-([a-z0-9_]{3,20})(?:-([1-3]))?$/.exec(c.peer);if(!pm){c.close();return}c.u=pm[1];c.sl=+(pm[2]||0);if(S.blocked[c.u]){c.close();return}
  secure(c);
  c.on('open',()=>c.hs());
- c.on('close',()=>{if(conns[c.u]===c){delete conns[c.u];Object.keys(XR).forEach(k=>k.startsWith(c.u+'|')&&delete XR[k]);render()}});c.on('error',()=>{})}
+ c.on('close',()=>{if(devDel(c)){Object.keys(XR).forEach(k=>k.startsWith(c.u+'|')&&delete XR[k]);render()}});c.on('error',()=>{})}
 function onData0(c,d){const u=c.u;if(!d||typeof d!=='object'||S.blocked[u])return;
  if(d.t==='k')return hello(c);
  if(xin(c,d)||fin2(u,c,d))return;
  if(d.t==='pg')return c.send({t:'po'});
  if(d.t==='po'){c.alive=Date.now();return}
- if(d.t==='hi'){conns[u]=c;if(typeof d.wk==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(d.wk)&&isC(u)&&S.wk?.[u]!==d.wk){(S.wk??={})[u]=d.wk;save()}if((call?.gl||GJ>Date.now())&&!isC(u))return;S.contacts[u]={...S.contacts[u],name:String(d.name||'').slice(0,40)||(d.mk?'':u),mk:d.mk?1:0,ct:d.ct&&typeof d.ct==='object'?{l:String(d.ct.l||'').slice(0,60),t:String(d.ct.t||'').slice(0,30),m:String(d.ct.m||'').slice(0,80),s:String(d.ct.s||'').slice(0,300)}:0,bio:String(d.bio||'').slice(0,200),av:okImg(d.av)};sent={};
+ if(d.t==='hi'){c.dvn=String(d.dv||'').slice(0,30);devAdd(u,c);if(typeof d.wk==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(d.wk)&&isC(u)&&S.wk?.[u]!==d.wk){(S.wk??={})[u]=d.wk;save()}if((call?.gl||GJ>Date.now())&&!isC(u))return;S.contacts[u]={...S.contacts[u],name:String(d.name||'').slice(0,40)||(d.mk?'':u),mk:d.mk?1:0,ct:d.ct&&typeof d.ct==='object'?{l:String(d.ct.l||'').slice(0,60),t:String(d.ct.t||'').slice(0,30),m:String(d.ct.m||'').slice(0,80),s:String(d.ct.s||'').slice(0,300)}:0,bio:String(d.bio||'').slice(0,200),av:okImg(d.av)};sent={};
   S.chats[u]?.msgs.forEach(m=>{if(m.sn){c.send({t:'seen',id:m.id});delete m.sn}});(S.stv[u]||[]).forEach(x=>{if(x.sn){c.send({t:'sseen',id:x.id});delete x.sn}});flush();save();render()}
  else if(d.t==='m'&&d.m){const m=d.m,g=m.g&&/^g-[0-9a-f]{8}$/.test(m.g.id)?m.g:null,ad=!g&&!m.sys?isAd(u,m):0,key=g?g.id:ad?ADK:u;let ch=S.chats[key];
   if(!ad&&ch?.g&&(ch.left||!ch.members.includes(u)))return;
@@ -1028,6 +1059,7 @@ function flush(){const now=Date.now();flushSt(now);flushF(now);flushX(now);
 function tick(){expire();if(!P||!P.open)return;const now=Date.now(),us=new Set(Object.keys(S.contacts));
  for(const ch of Object.values(S.chats))if(!ch.left)(ch.g?ch.members:[ch.key]).forEach(x=>us.add(x));us.delete(ME());Object.keys(S.blocked).forEach(x=>us.delete(x));
  us.forEach(u=>{if(on(u)||(tryAt[u]||0)>now-14000)return;tryAt[u]=now;wire(P.connect(pid(u),{reliable:true}))});
+ if(MDL())us.forEach(devProbe);
  const stale=new Set();for(const ch of Object.values(S.chats))for(const m of ch.msgs)if(m.from===ME()&&!m.x&&(m.at||m.ts)<now-25000)for(const d in m.ack)if(!m.ack[d])stale.add(d);stale.forEach(d=>live(conns[d]));
  flush();wakeScan();render()}
 function post(ch,o){if(!ch.g)addC(ch.key);else if(!canSend(ch,ME()))return;const dst=ch.g?ch.members.filter(x=>x!==ME()):[ch.key];ch.msgs.push({id:uid(),from:ME(),ts:o.at||Date.now(),ack:Object.fromEntries(dst.map(d=>[d,0])),...o})}
@@ -1038,7 +1070,7 @@ function sync(force){if(!S||!K||!P)return;const now=Date.now();if(now-syncAt<(fo
  if(!navigator.onLine){st('sem internet · fila de envio ativa');render();return}
  if(P.destroyed)return start();
  if(P.disconnected)P.reconnect();
- Object.values(conns).forEach(c=>force?(()=>{try{c.close()}catch{}})():live(c));
+ devAll().forEach(c=>force?(()=>{try{c.close()}catch{}})():live(c));
  tryAt={};sent={};setTimeout(tick,force?1200:300)}
 addEventListener('online',()=>{st(P?.open?'online':'reconectando…');sync(1);render()});
 addEventListener('offline',()=>{st('sem internet · fila de envio ativa');render()});
@@ -1200,12 +1232,12 @@ function unfr(u){(S.stv[u]||[]).forEach(x=>vwipe(x.vd));delete S.stv[u];
 function dropC(u){unfr(u);const ch=S.chats[u];
  if(ch){ch.msgs.forEach(m=>{const id=m.f?.id;if(!id)return;idb('readwrite',id,0,'f').catch(()=>{});if(URLS[id]){URL.revokeObjectURL(URLS[id]);delete URLS[id]}delete LD[id]});delete S.chats[u]}
  delete S.contacts[u];SEL.delete(u);op(u,{t:'dc'});
- const c=conns[u];setTimeout(()=>{try{c?.close()}catch{}if(conns[u]===c)delete conns[u]},1500);
+ const c=conns[u],cs=devOpenList(u).map(([,x])=>x);setTimeout(()=>{cs.forEach(x=>{try{x.close()}catch{}});try{c?.close()}catch{}if(conns[u]===c)delete conns[u]},1500);
  if(cur===u)goBack();saveNow();render()}
 function addC(u){const k=S.contacts[u]??={name:u},r=S.req[u];delete S.req[u];delete S.rej[u];if(!k.ok){k.ok=1;conns[u]?.open&&hello(conns[u])}if(r){Object.values(r.gu).forEach(d=>xin({u},d));op(u,{t:'okc'})}}
 const HK=()=>S.me.hid||{},ck=(k,t)=>`<label class="row hk"><input type="checkbox" data-h="${k}" ${HK()[k]?'checked':''}> 🙈 Ocultar ${t}</label>`;
 function hello(c){sendPv(c);const k=isC(c.u),H=HK(),h=S.me.hu==='c'&&!k,gs=!!call&&!k,pv=(gs||!S.me.pub)&&!k;
- c.send({t:'hi',wk:k?S.me.wk||'':'',name:h||H.n||gs?'':S.me.name,bio:pv||H.b?'':S.me.bio,av:pv||H.a?'':S.me.av,mk:h?1:0,ct:k?{l:H.l?'':S.me.loc||'',t:H.t?'':S.me.tel||'',m:H.m?'':S.me.mail||'',s:H.s?'':S.me.sites||''}:0})}
+ c.send({t:'hi',dv:devSelfName(),wk:k?S.me.wk||'':'',name:h||H.n||gs?'':S.me.name,bio:pv||H.b?'':S.me.bio,av:pv||H.a?'':S.me.av,mk:h?1:0,ct:k?{l:H.l?'':S.me.loc||'',t:H.t?'':S.me.tel||'',m:H.m?'':S.me.mail||'',s:H.s?'':S.me.sites||''}:0})}
 function stclean(){const now=Date.now(),ok=x=>(x.exp||x.ts+864e5)>now;S.my.forEach(x=>ok(x)||vwipe(x.vd));S.my=S.my.filter(ok);for(const k in S.sdel||{})if(S.sdel[k]<now-6912e5)delete S.sdel[k];for(const u in S.stv){S.stv[u].forEach(x=>ok(x)||vwipe(x.vd));S.stv[u]=S.stv[u].filter(ok);if(!S.stv[u].length)delete S.stv[u]}}
 function sbar(){stclean();const has=S.my.length;let h=`<div class="sbi${has?' sg':''}" data-a="${has?'vst':'story'}" data-u="me"><div class="sr">${av(S.me.av,S.me.name)}</div><span>Meu story</span></div>`;
  if(has)h+=`<div class="sbi" data-a="story"><div class="sr"><div class="av">＋</div></div><span>Novo</span></div>`;
@@ -1333,7 +1365,7 @@ const ACT2={
  hon(){const ch=S.chats[CK()];ch.hideOn=!ch.hideOn;save();conns[CK()]&&sendPv(conns[CK()]);act.x();render()},
  vcall(){return act.cg(1)},cg(v){return act.cg2(v)},
  camt(){call.cam=call.cam===0?1:0;call.stream.getVideoTracks().forEach(t=>t.enabled=call.cam!==0);cbar()},
- prv(){S.me.onl=$('#onl').value;S.me.rr=$('#rrc').checked;S.me.lp=$('#lpc').checked;S.me.base=$('#bu').value.trim().replace(/[#?].*$/,'');save();Object.values(conns).forEach(sendPv);err('Salvo ✓');render()},
+ prv(){S.me.onl=$('#onl').value;S.me.rr=$('#rrc').checked;S.me.lp=$('#lpc').checked;S.me.base=$('#bu').value.trim().replace(/[#?].*$/,'');save();devAll().forEach(sendPv);err('Salvo ✓');render()},
  ntf(){const l=LN();if(l){l.requestPermissions().then(r=>warn(r.display==='granted'?'Notificações ativadas ✓':'Permissão negada. Ative nas configurações do Android.')).catch(()=>{});return}
   if(!('Notification' in window))return warn('Este aplicativo não suporta notificações.');Notification.requestPermission().then(p=>{warn(p==='granted'?'Notificações ativadas ✓':'Permissão negada no aplicativo.');if(p==='granted')wpReg(1)})},
  alink(){const b=base();if(!b)return warn(NOB);linkBox('Convidar para o app',b+'#inv='+ME(),'Fale comigo no DevSoft Social Direct: @'+ME())},
@@ -1786,7 +1818,7 @@ const act={reg,login,...ACT2,...ACT3,...ACT4,...ACT5,...ACT6,
  idblk(b){const u=b.dataset.u;S.blocked[u]=1;conns[u]?.close();delete conns[u];save();act.x();render()},
  prof(){tmpAv=S.me.av;modal(`<span id="avp" data-a="avp">${av(S.me.av,S.me.name,'av big')}</span><p style="text-align:center;font-weight:700;font-size:18px;color:var(--br);margin:6px 0 0;overflow-wrap:anywhere">@${esc(ME())}</p><p class="dim" style="text-align:center">Toque na foto para trocar</p><button class="pri" data-a="galme">🖼 Minha galeria de fotos</button>${ck('a','foto')}<input type="file" id="avf" accept="image/*" hidden><input id="pn" value="${esc(S.me.name)}" maxlength="40" placeholder="nome">${ck('n','nome (só aparece o usuário)')}<textarea id="pb" rows="3" maxlength="200" placeholder="bio">${esc(S.me.bio)}</textarea>${ck('b','bio')}<input id="pl" placeholder="Cidade e estado (opcional)" maxlength="60" value="${esc(S.me.loc||'')}">${ck('l','localização')}<input id="pt" type="tel" placeholder="Telefone (opcional)" maxlength="30" value="${esc(S.me.tel||'')}">${ck('t','telefone')}<input id="pm" type="email" placeholder="E-mail (opcional)" maxlength="80" value="${esc(S.me.mail||'')}">${ck('m','e-mail')}<textarea id="ps" rows="2" maxlength="300" placeholder="Sites (um por linha, opcional)">${esc(S.me.sites||'')}</textarea>${ck('s','sites')}<p class="dim" style="font-size:14px">Localização, telefone, e-mail e sites só são enviados aos seus contatos. Itens marcados com 🙈 não são enviados a ninguém, nem a contatos, seja o perfil público ou privado.</p><label class="row" style="align-items:center"><input type="checkbox" id="ppub" style="width:auto" ${S.me.pub?'checked':''}> Perfil público (aparece na busca)</label><label>Quem vê meu nome e usuário<select id="phu"><option value="a">Todos</option><option value="c" ${S.me.hu==='c'?'selected':''}>Só meus contatos</option></select></label><p class="dim" style="font-size:14px">Perfil privado: bio e foto só para contatos. Para aparecer na busca, o perfil deve ser público e o nome visível para todos.</p><button class="pri" data-a="psave">Salvar perfil</button>`)},
  avp(){$('#avf').click()},
- async psave(btn){if(btn&&tmpAv!==S.me.av){btn.disabled=true;btn.textContent='🔍 Verificando foto…'}const nt=$('#pt').value.trim();if(nt&&nt!==(S.me.tel||'')&&await telSpam(nt)){act.x();return warn('🚫 Este número de telefone consta como spam e não pode ser usado no perfil.')}const mh=await modScan({t:[$('#pn').value,$('#pb').value,$('#pl').value,$('#pt').value,$('#pm').value,$('#ps').value],i:[tmpAv!==S.me.av?tmpAv:'']});if(mh)return modOutHit(mh,'perfil',()=>act.x());S.me.name=$('#pn').value.trim()||ME();S.me.bio=$('#pb').value.trim();S.me.av=tmpAv;S.me.loc=$('#pl').value.trim();S.me.tel=$('#pt').value.trim();S.me.mail=$('#pm').value.trim();S.me.sites=$('#ps').value.trim();S.me.pub=$('#ppub').checked;S.me.hu=$('#phu').value;S.me.hid=Object.fromEntries([...document.querySelectorAll('.md [data-h]')].filter(e=>e.checked).map(e=>[e.dataset.h,1]));Object.values(conns).forEach(c=>c.open&&hello(c));if(S.me.pub||S.me.pubd)dir();pubDir();save();act.x();render()},
+ async psave(btn){if(btn&&tmpAv!==S.me.av){btn.disabled=true;btn.textContent='🔍 Verificando foto…'}const nt=$('#pt').value.trim();if(nt&&nt!==(S.me.tel||'')&&await telSpam(nt)){act.x();return warn('🚫 Este número de telefone consta como spam e não pode ser usado no perfil.')}const mh=await modScan({t:[$('#pn').value,$('#pb').value,$('#pl').value,$('#pt').value,$('#pm').value,$('#ps').value],i:[tmpAv!==S.me.av?tmpAv:'']});if(mh)return modOutHit(mh,'perfil',()=>act.x());S.me.name=$('#pn').value.trim()||ME();S.me.bio=$('#pb').value.trim();S.me.av=tmpAv;S.me.loc=$('#pl').value.trim();S.me.tel=$('#pt').value.trim();S.me.mail=$('#pm').value.trim();S.me.sites=$('#ps').value.trim();S.me.pub=$('#ppub').checked;S.me.hu=$('#phu').value;S.me.hid=Object.fromEntries([...document.querySelectorAll('.md [data-h]')].filter(e=>e.checked).map(e=>[e.dataset.h,1]));devAll().forEach(c=>c.open&&hello(c));if(S.me.pub||S.me.pubd)dir();pubDir();save();act.x();render()},
  set(){modal(`<h3>Tema</h3><div class="row">${THEMES.map(([v,n])=>`<button data-a="th" data-v="${v}" class="${S.me.theme===v?'on':''}">${n}</button>`).join('')}</div><h3>Modo</h3><div class="row">${[['light','☀️ Claro'],['dark','🌙 Escuro']].map(([v,n])=>`<button data-a="md" data-v="${v}" class="${document.documentElement.dataset.m===v?'on':''}">${n}</button>`).join('')}</div><h3>Disposição do painel e botões</h3><div class="row">${[['auto','Seguir o tema'],['std','Padrão'],['w10','Barra lateral (estilo Windows 10)']].map(([v,n])=>`<button data-a="lay" data-v="${v}" class="${(S.me.lay||'auto')===v?'on':''}">${n}</button>`).join('')}</div><h3>Cores</h3>${colUI()}<h3>Círculos de contatos</h3><button data-a="cir">⭕ Gerenciar círculos</button><h3>Quem pode me ligar</h3>${cwUI()}<h3>Papel de parede das conversas</h3>${wpBtn('','🖼 Escolher foto')}<button data-a="wpr">Remover foto</button><h3>Abertura</h3><button data-a="spt">${ls('dsn-nosplash')==='1'?'✨ Ativar tela de abertura':'🚫 Desativar tela de abertura'}</button><h3>Senha</h3><input id="po" type="password" placeholder="senha atual"><input id="pnw" type="password" placeholder="nova senha"><p class="dim" style="font-size:14px">${PWR}.</p><button class="pri" data-a="pw">Trocar senha</button><h3>Backup</h3><button class="pri" data-a="exp">📦 Exportar tudo</button><p class="dim" style="font-size:14px">Conversas, grupos, contatos, configurações e anexos em um único arquivo.</p><label class="lnk">Importar tudo (substitui os dados deste aplicativo)<input type="file" id="imp" hidden></label><h3>Tradução</h3><label class="row" style="align-items:center"><input type="checkbox" id="txa" style="width:auto" ${tOn()?'checked':''}> Traduzir automaticamente mensagens recebidas em outro idioma</label><label>Traduzir as mensagens recebidas para<select id="txl">${lopt(tTo(),2)}</select></label><label class="row" style="align-items:center"><input type="checkbox" id="txo" style="width:auto" ${tOnline()?'checked':''}> Permitir tradução online (envia o texto ao Google Tradutor quando o aparelho não conseguir)</label><p class="dim" style="font-size:14px">Por padrão a tradução roda no próprio aplicativo, sem enviar nada para fora (Chrome 138 ou mais novo, no computador). Na primeira vez, o idioma pode ser baixado.</p><button class="pri" data-a="txs">Salvar tradução</button><h3>Bloquear encaminhamento</h3>${fbUI()}<h3>Pessoas confiáveis</h3><button data-a="trl">🤝 Pessoas confiáveis (${Object.keys(S.trust||{}).length})</button><h3>Visitas a perfis</h3><label class="row" style="align-items:center"><input type="checkbox" data-a="novis" style="width:auto" ${S.me.nov?'checked':''}> Não aparecer nas visitas dos perfis que eu abrir</label><h3>Bloqueados</h3><button data-a="blkl">🚫 Contatos bloqueados (${Object.keys(S.blocked).length})</button>${prvH()}<h3>Conta</h3><button data-a="lock">Sair</button><button data-a="wipe0">🗑 Apagar conta neste aplicativo</button><p id="er" class="er"></p>`)},
  spt(){try{ls('dsn-nosplash')==='1'?localStorage.removeItem('dsn-nosplash'):localStorage.setItem('dsn-nosplash','1')}catch{}act.set()},
  lay(b){S.me.lay=b.dataset.v;applyLay();save();act.set()},
@@ -2444,7 +2476,7 @@ async function ban(r,w){if(!S||S.ban)return;S.ban={c:r.c,w:w||'',at:Date.now(),u
  if(call)endCall();if(ring)endRing();act.x();clearInterval(tmr);
  if(S.me.pubd&&mqUp()){mqPub(T+ME(),'',{retain:true});S.me.pubd=false}S.me.pub=false;
  await saveNow();banScreen();
- setTimeout(()=>{Object.values(conns).forEach(c=>{try{c.close()}catch{}});try{P?.destroy()}catch{}try{MQL.forEach(q=>q.end(true))}catch{}},1500)}
+ setTimeout(()=>{devAll().forEach(c=>{try{c.close()}catch{}});try{P?.destroy()}catch{}try{MQL.forEach(q=>q.end(true))}catch{}},1500)}
 function banScreen(){const b=S?.ban||modLocalBan()||{};document.querySelectorAll('#cv').forEach(e=>e.remove());$('#cb').hidden=true;$('#fd')?.remove();
  $('#root').innerHTML=`<div class="auth"><h1>🚫 CONTA <span>BLOQUEADA</span></h1><p style="color:var(--br);font-size:19px">Sua conta foi bloqueada por violar as regras de uso.</p><p><b>Motivo:</b> ${esc(MODL[b.c]||'Conteúdo proibido')}</p>${b.w?`<p class="dim">Onde: ${esc(b.w)}</p>`:''}<p class="dim">${dt(b.at||Date.now())}</p><p class="dim">O conteúdo foi apagado. Nenhuma mensagem, story ou publicação pode ser enviada ou recebida com esta conta.</p><button data-a="wipe0">Apagar conta neste aplicativo</button><button data-a="lock">Sair</button></div>`}
 const LPC=new Map(),LPQ=new Set();let LPT=0,SY=null,SYG=null,PHD=null;
@@ -2657,7 +2689,7 @@ async function wpReg(force){
   const res=await fetch(WR+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:ME(),wk:S.me.wk,ot:S.me.wo,sub:sub.toJSON()})});
   if(!res.ok)return;
   S.me.wa=Date.now();save();
-  if(nw)Object.values(conns).forEach(c=>c.open&&hello(c));
+  if(nw)devAll().forEach(c=>c.open&&hello(c));
  }catch{}
 }
 function wake(u,o){const k=S.wk?.[u];if(!wOn()||!k)return;fetch(WR+'/wake',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:u,wk:k,from:ME(),...o}),keepalive:true}).catch(()=>{})}
@@ -2693,7 +2725,7 @@ async function wfReg(force){
   const res=await fetch(WR+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:ME(),wk:S.me.wk,ot:S.me.wo,fcm:FT})});
   if(!res.ok)return;
   S.me.ft=FT;S.me.fa=Date.now();save();
-  if(nw)Object.values(conns).forEach(c=>c.open&&hello(c));
+  if(nw)devAll().forEach(c=>c.open&&hello(c));
  }catch{}
 }
 window.dsHost={
@@ -2712,6 +2744,42 @@ setInterval(()=>{
  if(on&&FT)wfReg();
  const c=call?1:0;if(c!==LCS){LCS=c;hostPost({k:'call',on:c,v:call?.v?1:0,u:call?.key||''})}
 },1000);
+function devSlotNext(){
+ const pr=devSlotPref(),o=[pr,...[0,1,2,3].filter(x=>x!==pr)];
+ try{localStorage.setItem('dsMD','1')}catch{}
+ SLF++;
+ if(SLF<=2){SLOT=pr;return 3000}
+ const i=SLF-2;if(i<o.length){SLOT=o[i];return 600}
+ SLF=0;SLOT=pr;return 0}
+function devProbe(u){
+ if(!P?.open||!okU(u)||u===ME()||S.blocked[u])return;
+ const now=Date.now();
+ for(let s=0;s<=3;s++){
+  if(s===0&&!on(u))continue;
+  if(DVS[u]?.[s]?.open)continue;
+  const k=u+'|'+s;if((DPT[k]||0)>now-(on(u)?60000:45000))continue;DPT[k]=now;
+  const c=P.connect(pidS(u,s),{reliable:true});wire(c);
+  setTimeout(()=>{if(!c.open)try{c.close()}catch{}},15000)}}
+function devAsk(u,cont){
+ if(DHD[u])return;
+ const l=devOpenList(u);if(l.length<2)return;
+ DHD[u]=1;if(cont)DCT[u]=cont;DPN=u;
+ modal(`<h3>📲 Online em ${l.length} aparelhos</h3><p>${nmH(u)} está online em ${l.length} aparelhos. Para qual deseja enviar?</p>${l.map(([s,c],i)=>`<button class="${i?'':'pri'}" data-a="devpick" data-u="${esc(u)}" data-s="${s}">${esc(devNm(u,s,c))}</button>`).join('')}<button data-a="devcx" data-u="${esc(u)}">Usar o último ativo</button>`,1)}
+function devDone(u,s){
+ const k=DCT[u];delete DCT[u];delete DHD[u];
+ if(s!==undefined)DCH[u]=s;
+ if(DPN===u)DPN='';
+ try{act.x()}catch{}
+ try{flush()}catch{}
+ if(k)setTimeout(k,50)}
+Object.assign(act,{
+ devpick(b){const u=b.dataset.u,s=+b.dataset.s;if(!okU(u))return;const c=DVS[u]?.[s];if(!c?.open)return devDone(u);devDone(u,s);const nm=devNm(u,s,c);warn('Enviando para '+nm+'.')},
+ devcx(b){const u=b.dataset.u;if(!okU(u))return;devDone(u)}
+});
+const postD=post;post=function(ch,o){if(ch&&!ch.g&&devNeed(ch.key))devAsk(ch.key);return postD.apply(this,arguments)};
+const cg2D=act.cg2;act.cg2=function(v){const ch=S?.chats?.[CK()];if(ch&&!ch.g&&devNeed(ch.key)){const self=this;devAsk(ch.key,()=>cg2D.call(self,v));return}return cg2D.apply(this,arguments)};
+const ocD=openChat;openChat=function(k){if(cur!==k)delete DCH[k];return ocD.apply(this,arguments)};
+const odD=onData;onData=function(c,d){if(d&&typeof d==='object'&&!['pg','po','k','hi','rd'].includes(d.t)&&DVS[c.u]?.[c.sl|0]===c)DLA[c.u]=c.sl|0;return odD.apply(this,arguments)};
 boot();
 </script>
 </body>
