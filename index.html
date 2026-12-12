@@ -1072,7 +1072,7 @@ async function unseal(c,d){if(!d||typeof d!=='object')return;
  const key=await mkKey(c,{s,h:r.h,k:r.k,n:r.n},c.u,ME()),p=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:u32(r.n)},key,ct);c.rn=r.n;return unpack(new Uint8Array(p))}
 const b64=u=>btoa(String.fromCharCode(...u)),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),EC={name:'ECDSA',namedCurve:'P-256'},ES={name:'ECDSA',hash:'SHA-256'};
 const idMsg=(from,to,pk)=>TE.encode(`dsn-id1|${from}|${to}|${b64(pk)}`);
-async function idInit(){S.ids??={};if(S.me.idk)return;const kp=await crypto.subtle.generateKey(EC,true,['sign','verify']);S.me.idk={pub:b64(U(await crypto.subtle.exportKey('raw',kp.publicKey))),prv:await crypto.subtle.exportKey('jwk',kp.privateKey)};await saveNow()}
+async function idInit(){S.ids??={};if(S.me.idk)return;const kp=await crypto.subtle.generateKey(EC,true,['sign','verify']);S.me.idk={pub:b64(U(await crypto.subtle.exportKey('raw',kp.publicKey))),prv:await crypto.subtle.exportKey('jwk',kp.privateKey),at:Date.now()};await saveNow()}
 let IDP;const idPriv=()=>IDP||(IDP=crypto.subtle.importKey('jwk',S.me.idk.prv,EC,false,['sign']));
 async function idCheck(u,pk,ik,sg){const pin=S.ids[u];if(!ik&&!sg){if(pin){idFlag(u,'');return false}return true}
  if(!ik||ik.length!==65||!sg)return false;
@@ -1190,7 +1190,8 @@ function flush(){const now=Date.now();flushSt(now);flushF(now);flushX(now);
  for(const ch of Object.values(S.chats))for(const m of ch.msgs){if(ch.left||m.from!==ME()||m.x||m.sys&&!m.ack||(m.at&&m.at>now))continue;
   if(m.at&&!m.go){m.go=1;if(now-m.at>60000)m.ts=m.at=now;save()}
   for(const d in m.ack){const c=conns[d],k=m.id+d;if(m.ack[d]||!c?.open||XS[k]||sent[k]>now-20000)continue;sent[k]=now;if(m.f){sendF(c,ch,m,d,k);continue}
-   c.send({t:'m',m:{id:m.id,ts:m.at||m.ts,txt:m.txt,img:m.img,once:m.once,sys:m.sys,rp:m.rp,tmp:m.tmp,fw:m.fw,pl:m.pl?{q:m.pl.q,o:m.pl.o}:0,mn:m.mn||0,g:ch.g&&!ch.ad?gmeta(ch):0,ad:ch.ad?1:0,nf:fwdBlk(d)?1:0}})}}}
+   const pk={t:'m',m:{id:m.id,ts:m.at||m.ts,txt:m.txt,img:m.img,once:m.once,sys:m.sys,rp:m.rp,tmp:m.tmp,fw:m.fw,pl:m.pl?{q:m.pl.q,o:m.pl.o}:0,mn:m.mn||0,g:ch.g&&!ch.ad?gmeta(ch):0,ad:ch.ad?1:0,nf:fwdBlk(d)?1:0}};
+   (ch.g||m.once?[c]:devOpenList(d).map(x=>x[1])).forEach(x=>x.send(pk))}}}
 function tick(){expire();if(!P||!P.open)return;const now=Date.now(),us=new Set(Object.keys(S.contacts));
  for(const ch of Object.values(S.chats))if(!ch.left)(ch.g?ch.members:[ch.key]).forEach(x=>us.add(x));us.delete(ME());Object.keys(S.blocked).forEach(x=>us.delete(x));
  us.forEach(u=>{if(on(u)||(tryAt[u]||0)>now-14000)return;tryAt[u]=now;wire(P.connect(pid(u),{reliable:true}))});
@@ -2914,6 +2915,19 @@ async function syFinish(c){let u8=await syDec(SY.key,{iv:SY.iv,d:SY.ch.join('')}
  let lkOn=0;if(back&&s.lk){lkAdd({...s.lk,r:'a',d:s.gd},c.lksn);lkOn=1}
  setTimeout(()=>{if(SY===s)syStop()},800);
  render();modal(`<h3>✅ Sincronização concluída</h3><p>${r.n} conversa(s) e ${r.m} mensagem(ns) do celular foram recebidas.</p><p>${back?'As conversas do computador foram enviadas ao celular.':'Não foi possível confirmar o envio ao celular. Sincronize de novo.'}</p>${syMgTxt(r.mg)}${lkOn?lkTxt():''}<button class="pri" data-a="phv">Ver conversas no smartphone</button><button data-a="x">Fechar</button>`)}
+const idAge=()=>{let t=S.me.idk?.at>0?S.me.idk.at:9e15;for(const ch of Object.values(S.chats))for(const m of ch.msgs){const x=+(m.at||m.ts);if(x>0&&x<t)t=x}return t};
+async function syIdAdopt(i){
+ const j=i&&typeof i==='object'?i.prv:null,a=+(i&&i.a);
+ if(!S.me.idk||!(a>0&&a<=9e15)||!j||j.kty!=='EC'||j.crv!=='P-256'||![j.x,j.y,j.d].every(v=>typeof v==='string'&&/^[A-Za-z0-9_-]{43}$/.test(v)))return 0;
+ const pub=b64(Uint8Array.from([4,...wu(j.x),...wu(j.y)]));
+ if(pub===S.me.idk.pub)return 0;
+ const mine=idAge();
+ if(!(a<mine||(a===mine&&pub<S.me.idk.pub)))return 0;
+ const prv={kty:'EC',crv:'P-256',x:j.x,y:j.y,d:j.d,ext:true,key_ops:['sign']};
+ try{await crypto.subtle.importKey('jwk',prv,EC,false,['sign'])}catch{return 0}
+ S.me.idk={pub,prv,at:a};IDP=null;tryAt={};sent={};save();
+ devAll().forEach(c=>{try{c.close()}catch{}});
+ return 1}
 async function syStore(o){if(!o||(o.v!==1&&o.v!==2)||!Array.isArray(o.c))throw 0;
  const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',img=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/,nm={};
  if(o.nm&&typeof o.nm==='object')for(const[k,v]of Object.entries(o.nm).slice(0,3000))if(okU(k))nm[k]=str(v,60);
@@ -2927,6 +2941,7 @@ async function syStore(o){if(!o||(o.v!==1&&o.v!==2)||!Array.isArray(o.c))throw 0
  const pc=o.dv==='pc',at=Date.now(),snap={v:1,at,nm,c:cs};
  await fput(pc?'pc-sync':'phone-sync',new Blob([JSON.stringify(snap)],{type:'application/json'}));
  const mg=syMerge(o.x);
+ if(await syIdAdopt(o.id))mg.id=1;
  if(pc){S.pc={at,n:cs.length,m};PHC.pc=snap}else{S.ph={at,n:cs.length,m};PHC.ph=snap}
  save();return{n:cs.length,m,mg}}
 const SYCK=['name','bio','av','loc','tel','mail','sites','theme','mode','lay','col','skin','wp','tr','dict','nov','onl','rr','cw','hid','hu','fb','lp','stAud','fdH','aiCfg'],SYCS=['blocked','trust','circ','fmute'],SYIM=['av','wp'];
@@ -2935,7 +2950,7 @@ const syCfg=chk=>{const s={},o={};for(const k of SYCK){const v=S.me[k];if(v!==un
 const syH=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const sySig=()=>syH(JSON.stringify(syCfg(0),(k,v)=>typeof v==='string'&&v.length>200?v.length+':'+v.slice(0,40)+v.slice(-40):v));
 function syTouch(){if(!S?.me)return;const g=S.sy??={t:0,g:0},s=sySig();if(s!==g.g){g.g=s;g.t=Date.now()}lkSched()}
-const syMgTxt=g=>{if(!g)return'';const p=[];if(g.cfg)p.push('perfil e configurações');if(g.ct)p.push(g.ct+' contato(s)');if(g.gr)p.push(g.gr+' grupo(s)');if(g.sv)p.push(g.sv+' anotação(ões) salva(s)');if(g.gal)p.push(g.gal+' foto(s) da galeria');return p.length?`<p>Também atualizado neste aparelho: ${p.join(', ')}.</p>`:'<p>Perfil, configurações, contatos, grupos, anotações e galeria já estavam iguais.</p>'};
+const syMgTxt=g=>{if(!g)return'';const p=[];if(g.cfg)p.push('perfil e configurações');if(g.ct)p.push(g.ct+' contato(s)');if(g.gr)p.push(g.gr+' grupo(s)');if(g.sv)p.push(g.sv+' anotação(ões) salva(s)');if(g.gal)p.push(g.gal+' foto(s) da galeria');if(g.id)p.push('chave de segurança da conta, unificada entre os aparelhos');return p.length?`<p>Também atualizado neste aparelho: ${p.join(', ')}.</p>`:'<p>Perfil, configurações, contatos, grupos, anotações e galeria já estavam iguais.</p>'};
 function syX(noimg){syTouch();const cf=syCfg(1),ct={},gr=[];
  for(const[k,v]of Object.entries(S.contacts).slice(0,3000)){if(!okU(k)||!v||typeof v!=='object')continue;const e={n:String(v.name||k).slice(0,60)};if(v.ok)e.o=1;if(!noimg&&typeof v.av==='string'&&v.av.length<=40000)e.a=v.av;ct[k]=e}
  for(const ch of Object.values(S.chats)){if(!ch.g||ch.sv||ch.ia||ch.ad||ch.al||ch.left||!/^g-[A-Za-z0-9]{4,20}$/.test(ch.key))continue;gr.push({k:ch.key,n:ch.name,m:ch.members,a:ch.adm,ow:ch.own,mo:ch.mods,mu:ch.mut,b:ch.ban,cf:ch.cfg,d:ch.desc,v:ch.v||0,av:noimg?'':(ch.av||'')})}
@@ -2996,7 +3011,7 @@ function syPack(noimg,dv){const c=[],nm={},nameOf=u=>{if(okU(u))nm[u]=u===ME()?(
   for(const m of ch.msgs.slice(-3000))ms.push(syME(m,noimg,nameOf));
   if(ch.g)(ch.members||[]).forEach(nameOf);
   c.push({...syHd(ch),k:ch.key,m:ms})}
- return{v:2,dv,nm,c,x:syX(noimg)}}
+ return{v:2,dv,nm,c,x:syX(noimg),id:S.me.idk?{prv:S.me.idk.prv,a:idAge()}:undefined}}
 const didOf=()=>S.did??=syHex(8);
 const lkTxt=()=>'<p>🔗 Sincronização automática ativada: a partir de agora o app sincroniza sozinho, enviando só o que mudar, sem precisar do QR Code de novo.</p>';
 const lkGrOk=ch=>ch.g&&!ch.sv&&!ch.ia&&!ch.ad&&!ch.al&&!ch.left&&/^g-[A-Za-z0-9]{4,20}$/.test(ch.key);
@@ -3246,8 +3261,14 @@ const fcX=act.x;act.x=function(...a){fcStop();FCI='';return fcX.apply(this,a)};
 addEventListener('change',e=>{const t=e.target;if(!S||!t||(t.id!=='fcf'&&t.id!=='fcc'))return;const f=t.files?.[0];t.value='';if(!f)return;if(!/^image\//.test(f.type))return warn('Escolha uma imagem.');fcImg(f).then(u=>{if(u){FCI=u;fcPrev()}else warn('Não foi possível usar essa imagem.')})});
 const WR='https://SEU-RELAY.exemplo.com',WPV='SUA_CHAVE_PUBLICA_VAPID',WK={};
 const wOn=()=>/^https:\/\//.test(WR)&&WPV.length>40&&(('serviceWorker' in navigator&&'PushManager' in window)||AIW());
-const AIW=()=>!!(window.AppInventor&&typeof window.AppInventor.setWebViewString==='function');let HSQ=0;
-const hostApp=o=>{if(!AIW())return;try{window.AppInventor.setWebViewString(JSON.stringify({q:++HSQ,t:Date.now(),...o}))}catch{}};
+const HQ=[];let HSQ=0,WFT=0,HBA=0;
+const DN=()=>{const n=window.DsNative;return n&&(typeof n.post==='function'||typeof n.postMessage==='function')?n:null};
+const AIW=()=>!!(DN()||typeof window.AppInventor?.setWebViewString==='function');
+const hostFlush=()=>{const now=Date.now();while(HQ[0]&&(now-HQ[0].e.t>60000||HQ[0].n>=5))HQ.shift();const h=HQ[0];if(!h||now-h.s<3000)return;h.s=now;h.n++;try{window.AppInventor.setWebViewString(JSON.stringify(h.e))}catch{}};
+const hostApp=o=>{const e={q:++HSQ,t:Date.now(),...o},n=DN();
+ if(n){try{const j=JSON.stringify(e);n.post?n.post(j):n.postMessage(j)}catch{}return}
+ if(typeof window.AppInventor?.setWebViewString!=='function')return;
+ HQ.push({e,s:0,n:0});if(HQ.length>40)HQ.shift();hostFlush()};
 const hostPost=o=>{try{window.chrome?.webview?.postMessage(o)}catch{}hostApp(o)};
 const wb=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const wu=s=>{const r=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -3293,6 +3314,8 @@ const hjX=act.x;act.x=function(...a){HJ=null;return hjX.apply(this,a)};
 async function wfReg(force){
  if(!S?.me||!FT||!/^https:\/\//.test(WR))return;
  if(!force&&S.me.ft===FT&&Date.now()-(S.me.fa||0)<432e5)return;
+ if(!force&&Date.now()<WFT)return;
+ WFT=Date.now()+30000;
  try{
   const nw=!S.me.wk;
   S.me.wk??=wb(crypto.getRandomValues(new Uint8Array(16)));
@@ -3311,14 +3334,19 @@ window.dsHost={
  chat(k){k=String(k||'');if(S?.chats?.[k])openChat(k)},
  token(t){t=String(t||'').trim();if(t.length<20||t.length>4096)return;FT=t;if(S?.me)wfReg()},
  hangup(){if(call)act.hang()},
- state(){hostPost({k:'state',me:S?.me?ME():'',call:call?1:0,ring:ring?1:0})}
+ state(){hostPost({k:'state',me:S?.me?ME():'',call:call?1:0,ring:ring?1:0,o:P?.open?1:0})},
+ ack(q){q=+q;if(!(q>=0))return;while(HQ[0]&&HQ[0].e.q<=q)HQ.shift();hostFlush()},
+ keep(){if(!S||!K||!P)return;if(P.destroyed||P.disconnected||(!call&&!ring))sync()},
+ resume(f){if(call||ring)return;sync(f?1:0)}
 };
 setInterval(()=>{
- if(!AIW())return;
- const on=!!S?.me;
+ if(!window.chrome?.webview&&!AIW())return;
+ const now=Date.now(),on=!!S?.me;
  if(on&&!HRD){HRD=1;hostPost({k:'ready',u:ME()})}else if(!on)HRD=0;
  if(on&&FT)wfReg();
  const c=call?1:0;if(c!==LCS){LCS=c;hostPost({k:'call',on:c,v:call?.v?1:0,u:call?.key||''})}
+ if(now-HBA>=15000&&!HQ.length){HBA=now;hostPost({k:'beat',o:P?.open?1:0,l:on?1:0})}
+ hostFlush()
 },1000);
 function devSlotNext(){
  const pr=devSlotPref(),o=[pr,...[0,1,2,3].filter(x=>x!==pr)];
@@ -3352,7 +3380,7 @@ Object.assign(act,{
  devpick(b){const u=b.dataset.u,s=+b.dataset.s;if(!okU(u))return;const c=DVS[u]?.[s];if(!c?.open)return devDone(u);devDone(u,s);const nm=devNm(u,s,c);warn('Enviando para '+nm+'.')},
  devcx(b){const u=b.dataset.u;if(!okU(u))return;devDone(u)}
 });
-const postD=post;post=function(ch,o){if(ch&&!ch.g&&devNeed(ch.key))devAsk(ch.key);return postD.apply(this,arguments)};
+const postD=post;post=function(ch,o){if(ch&&!ch.g&&(o?.f||o?.once)&&devNeed(ch.key))devAsk(ch.key);return postD.apply(this,arguments)};
 const cg2D=act.cg2;act.cg2=function(v){const ch=S?.chats?.[CK()];if(ch&&!ch.g&&devNeed(ch.key)){const self=this;devAsk(ch.key,()=>cg2D.call(self,v));return}return cg2D.apply(this,arguments)};
 const ocD=openChat;openChat=function(k){if(cur!==k)delete DCH[k];return ocD.apply(this,arguments)};
 const odD=onData;onData=function(c,d){if(d&&typeof d==='object'&&!['pg','po','k','hi','rd'].includes(d.t)&&DVS[c.u]?.[c.sl|0]===c)DLA[c.u]=c.sl|0;return odD.apply(this,arguments)};
