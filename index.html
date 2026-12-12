@@ -710,6 +710,24 @@ html[data-t=exercito] .bd,html[data-t=pf] .bd{border-radius:3px!important}
 .pvf{padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--bd)}
 .pvf button{width:100%}
 .qri{display:block;max-width:100%;margin:0 auto;border-radius:8px;background:#fff}
+.side{flex:none}
+.sha{flex-wrap:wrap;row-gap:2px;min-width:0;max-width:100%}
+.sha button{flex:1 1 40px;max-width:60px;min-width:0}
+@media(min-width:721px){.side{width:440px}[data-t=win8] .side{width:460px}}
+@media(min-width:721px) and (max-width:1000px){.side{width:min(440px,50vw)}[data-t=win8] .side{width:min(460px,50vw)}}
+.wbb{white-space:nowrap;flex:none}
+.wbw{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;cursor:pointer;overflow:hidden}
+.wbw small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wbt{flex:none;display:flex;flex-direction:column;text-align:right;line-height:1.25}
+.wbt small{text-transform:capitalize}
+.wbm{color:var(--br);font-weight:600}
+.md.wmp{width:min(96vw,1180px);height:min(92dvh,860px);max-height:none;padding:12px 14px;gap:8px}
+.wmi{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.wmi>div{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.wmi>div:last-child{text-align:right}
+.wmi small{text-transform:capitalize}
+.wmf{flex:1;min-height:0;width:100%;border:0;border-radius:10px;background:#000}
+.wmb{text-align:right}.wmb a{color:var(--ac2)}
 </style>
 </head>
 <body>
@@ -1500,7 +1518,7 @@ function render(){if(!S||!$('#list'))return;iaChat();phDraw();fdraw();mcDraw();t
  if(MSEL&&MSEL.k!==cur)MSEL=null;const ch=S.chats[cur],box=$('#msgs');iaShow(ch);wpSet(box,ch);$('#comp').classList.toggle('sv',!!ch?.sv);$('#comp').hidden=!ch||(!ch.g&&!!S.blocked[ch.key])||!!ch.left||!!ch.ad||!!ch.ia||!!ch.al;$('#ub').hidden=!(ch&&!ch.g&&S.blocked[ch.key]);
  const qm=!!ch?.g&&!ch.left&&!ch.ad&&!ch.sv&&!ch.ia&&!canSend(ch,ME());if(qm)$('#comp').hidden=true;$('#gmu').hidden=!qm;if(qm)$('#gmu').textContent=(ch.mut||[]).includes(ME())?'🔇 Você foi silenciado neste grupo.':'📢 Só a equipe pode enviar mensagens neste grupo.';
  $('[data-a=plnew]').hidden=!!ch&&!canPoll(ch,ME());
- if(!ch){$('#cs').hidden=true;$('#pnb').hidden=true;$('#msb').hidden=true;put($('#chh'),'');box._h=null;box.innerHTML='<p class="dim" style="margin:auto">Selecione uma conversa</p>';return}
+ if(!ch){$('#cs').hidden=true;$('#pnb').hidden=true;$('#msb').hidden=true;put($('#chh'),wbHead());wbTick();box._h=null;box.innerHTML='<p class="dim" style="margin:auto">Selecione uma conversa</p>';return}
  put($('#chh'),ch.ia?iaHead(ch):ch.al?alHead(ch):ch.sv?svHead(ch):ch.ad?adHead(ch):`<button class="back" data-a="back">←</button>${av(ch.g?ch.av:S.contacts[ch.key]?.av,ttl(ch))}<b data-a="info">${ttlH(ch)}${!ch.g&&vfy(ch.key)?' ✅':''}<br><small class="dim">${tyTxt(ch)||(ch.g?(ch.left?'Você não está mais neste grupo':esc(ch.members.map(x=>x===ME()?'Você':dn(x)).join(', '))):S.blocked[ch.key]?'🚫 bloqueado':S.contacts[ch.key]?.pend?'⏳ aguardando aceitar seu pedido':bad(ch.key)?'<span class="er" data-a="sec" data-u="'+esc(ch.key)+'">⚠️ chave de segurança mudou, toque aqui</span>':isOn(ch.key)?'online':'offline')}</small></b><button data-a="call" title="Chamada de áudio">📞</button><button data-a="vcall" title="Chamada de vídeo">📹</button><button data-a="tmpm" title="Mensagens temporárias" style="${ch.tmp?'color:var(--ok)':''}">⏳</button><button data-a="mnu" title="Mais">⋮</button>`);
  const h=ch.msgs.map(m=>bub(m,ch)).join(''),pl=ch.msgs.filter(m=>m.pn&&!m.del&&!m.once).sort((a,b)=>b.pn-a.pn),pb=$('#pnb');pb.hidden=!pl.length;if(pl.length){PNI%=pl.length;const p=pl[PNI];put(pb,`<span data-a="pnj" data-id="${esc(p.id)}">📌 ${pl.length>1?(PNI+1)+'/'+pl.length+' · ':''}${prev(p)}</span>${canPin(ch,ME())?`<button data-a="pnu" data-id="${esc(p.id)}" title="Desafixar">✕</button>`:''}`)}
  msBar(ch);if(h!==box._h){const low=(!SRQ&&box.scrollHeight-box.scrollTop-box.clientHeight<80)||shown!==cur;box.innerHTML=box._h=h;if(low)box.scrollTop=box.scrollHeight;shown=cur}markRead(ch)}
@@ -2868,6 +2886,41 @@ const postD=post;post=function(ch,o){if(ch&&!ch.g&&devNeed(ch.key))devAsk(ch.key
 const cg2D=act.cg2;act.cg2=function(v){const ch=S?.chats?.[CK()];if(ch&&!ch.g&&devNeed(ch.key)){const self=this;devAsk(ch.key,()=>cg2D.call(self,v));return}return cg2D.apply(this,arguments)};
 const ocD=openChat;openChat=function(k){if(cur!==k)delete DCH[k];return ocD.apply(this,arguments)};
 const odD=onData;onData=function(c,d){if(d&&typeof d==='object'&&!['pg','po','k','hi','rd'].includes(d.t)&&DVS[c.u]?.[c.sl|0]===c)DLA[c.u]=c.sl|0;return odD.apply(this,arguments)};
+const WBU='https://brunonunesdasilva427.github.io/DevSoft-World-Viewer/';
+const WBK={0:['☀️','Céu limpo'],1:['🌤️','Quase limpo'],2:['⛅','Parcialmente nublado'],3:['☁️','Nublado'],45:['🌫️','Neblina'],48:['🌫️','Neblina'],51:['🌦️','Garoa fraca'],53:['🌦️','Garoa'],55:['🌦️','Garoa forte'],56:['🌧️','Garoa congelante'],57:['🌧️','Garoa congelante'],61:['🌧️','Chuva fraca'],63:['🌧️','Chuva'],65:['🌧️','Chuva forte'],66:['🌧️','Chuva congelante'],67:['🌧️','Chuva congelante'],71:['🌨️','Neve fraca'],73:['🌨️','Neve'],75:['🌨️','Neve forte'],77:['🌨️','Grãos de neve'],80:['🌦️','Pancadas fracas'],81:['🌧️','Pancadas de chuva'],82:['⛈️','Pancadas fortes'],85:['🌨️','Pancadas de neve'],86:['🌨️','Pancadas de neve'],95:['⛈️','Trovoada'],96:['⛈️','Trovoada com granizo'],99:['⛈️','Trovoada com granizo']};
+let WB={},wbBusy=0,wbTry=0,wbErr='';
+try{WB=JSON.parse(localStorage.getItem('ds_wb')||'{}')||{}}catch{WB={}}
+const wbHead=()=>`<button class="pri wbb" data-a="wmap" title="Ver mapa mundial">🌍 Ver mapa mundial</button><div class="wbw" id="wbW" data-a="wloc" title="Atualizar clima"></div><div class="wbt" id="wbT"></div>`;
+const wbPos=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('sem'));navigator.geolocation.getCurrentPosition(q=>ok(q.coords),no,{timeout:12000,maximumAge:3600000})});
+async function wbLoad(){
+ if(wbBusy)return;wbBusy=1;wbTry=Date.now();
+ try{
+  const c=await wbPos(),la=c.latitude.toFixed(2),lo=c.longitude.toFixed(2);
+  const [w,g]=await Promise.allSettled([fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`).then(r=>r.json()),fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=pt`).then(r=>r.json())]);
+  if(w.status!=='fulfilled'||!w.value?.current)throw new Error('clima');
+  const k=w.value.current,p=g.status==='fulfilled'?g.value:{};
+  WB={tz:w.value.timezone||'',place:[p.city||p.locality,p.principalSubdivision].filter(Boolean).join(' · '),t:k.temperature_2m,ap:k.apparent_temperature,h:k.relative_humidity_2m,w:k.wind_speed_10m,c:k.weather_code,at:Date.now()};
+  wbErr='';try{localStorage.setItem('ds_wb',JSON.stringify(WB))}catch{}
+ }catch(e){wbErr=e&&e.code===1?'perm':'fail'}
+ wbBusy=0;wbTick()
+}
+function wbWx(){
+ if(WB.t==null)return `<span class="wbm">${wbErr==='perm'?'📍 Permitir localização para ver o clima':wbErr?'⚠️ Clima indisponível · tocar para tentar de novo':wbBusy?'⏳ Buscando clima…':'📍 Ver clima da sua região'}</span>`;
+ const [i,d]=WBK[WB.c]||['🌡️',''];
+ return `<span class="wbm">${i} ${Math.round(WB.t)}°C${d?' · '+d:''}</span><small class="dim">📍 ${esc(WB.place||'Sua região')} · sensação ${Math.round(WB.ap)}° · 💧 ${Math.round(WB.h)}% · 💨 ${Math.round(WB.w)} km/h</small>`
+}
+function wbTick(){
+ const a=$('#wbT'),b=$('#wbPT');if(!a&&!b)return;
+ const n=new Date(),o=WB.tz?{timeZone:WB.tz}:{};let tm,dt;
+ try{tm=n.toLocaleTimeString('pt-BR',{...o,hour:'2-digit',minute:'2-digit',second:'2-digit'});dt=n.toLocaleDateString('pt-BR',{...o,weekday:'long',day:'2-digit',month:'long',year:'numeric'})}catch{tm=n.toLocaleTimeString('pt-BR');dt=n.toLocaleDateString('pt-BR')}
+ const h=`<span class="wbm">${tm}</span><small class="dim">${dt}</small>`,x=wbWx();
+ for(const e of [a,b])if(e&&e.innerHTML!==h)e.innerHTML=h;
+ for(const e of [$('#wbW'),$('#wbPW')])if(e&&e.innerHTML!==x)e.innerHTML=x;
+ if(S?.me&&!wbBusy&&(Date.now()-(WB.at||0))>6e5&&wbErr!=='perm'&&(Date.now()-wbTry)>6e4)wbLoad()
+}
+act.wloc=()=>{wbErr='';wbLoad();wbTick()};
+act.wmap=()=>{modal(`<h3>🌍 Mapa mundial</h3><div class="wmi"><div id="wbPW"></div><div id="wbPT"></div></div><iframe class="wmf" src="${WBU}" title="DevSoft World Viewer" allow="geolocation; fullscreen; clipboard-write" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"></iframe><div class="wmb"><a href="${WBU}" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>`);$('#mo .md').classList.add('wmp');wbTick()};
+setInterval(wbTick,1000);
 boot();
 </script>
 </body>
