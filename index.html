@@ -739,6 +739,7 @@ html[data-t=exercito] .bd,html[data-t=pf] .bd{border-radius:3px!important}
 .wmb{text-align:right}.wmb a{color:var(--ac2)}
 .nwl{display:block;text-align:center;padding:10px 14px;margin:2px 10px 0;border-radius:999px;background:var(--ac);color:var(--on);text-decoration:none;font-weight:600}
 .nwt{font-size:1.15em;line-height:1.35;color:var(--br);font-weight:600}
+.nwb{font-size:16px;font-weight:400;line-height:1.5;padding-top:0}.nwb.dim{color:var(--dim)}.nwb b{display:block;margin-bottom:4px;font-weight:600}
 </style>
 </head>
 <body>
@@ -3130,17 +3131,23 @@ const nwk=()=>{const m=new Set(NW.items.map(x=>nwId(x.l))),lim=Date.now()-6048e5
 const nwHome='https://news.google.com/home?hl=pt-BR&gl=BR&ceid=BR:pt-419';
 const nwBR='https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419';
 const nwGeo=c=>`https://news.google.com/rss/headlines/section/geo/${encodeURIComponent(c)}?hl=pt-BR&gl=BR&ceid=BR:pt-419`;
-const nwTo=()=>{try{return AbortSignal.timeout(8000)}catch{return undefined}};
+const nwTo=(n=8000)=>{try{return AbortSignal.timeout(n)}catch{return undefined}};
 const nwSplit=(t,src)=>{t=String(t||'').trim();let s=String(src||'').trim();if(s&&t.endsWith(' - '+s))return[t.slice(0,-s.length-3),s];const i=t.lastIndexOf(' - ');if(!s&&i>0)return[t.slice(0,i),t.slice(i+3)];return[t,s]};
 const nwOk=l=>/^https?:\/\//i.test(l);
+const nwRel=(h,t)=>{try{const d=new DOMParser().parseFromString(String(h||''),'text/html');return[...d.querySelectorAll('li')].map(li=>{const x=(li.querySelector('a')?.textContent||'').replace(/\s+/g,' ').trim(),f=(li.querySelector('font')?.textContent||'').replace(/\s+/g,' ').trim();return!x||x===t||x.startsWith(t)?'':f?x+' — '+f:x}).filter(Boolean).slice(0,4)}catch{return[]}};
+const NB={};
+const nwClean=raw=>{let t=String(raw||'');const i=t.indexOf('Markdown Content:');if(i>=0)t=t.slice(i+17);t=t.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/<[^>]+>/g,'').replace(/https?:\/\/\S+/g,'');const o=[];let n=0;for(const q of t.split(/\n+/)){const p=q.replace(/^[#>*\-+\s]+/,'').replace(/[*`]/g,'').replace(/\s+/g,' ').trim();if(p.length<80||/^(copyright|©|leia mais|veja também|publicidade|anúncio|title:|url source:|published time:)/i.test(p))continue;o.push(p);n+=p.length;if(o.length>=6||n>1600)break}let x=o.join('\n\n');if(x.length>1800){x=x.slice(0,1800);const j=Math.max(x.lastIndexOf('. '),x.lastIndexOf('! '),x.lastIndexOf('? '));x=j>600?x.slice(0,j+1):x+'…'}return x};
+async function nwArt(l){const r=await fetch('https://r.jina.ai/'+l,{signal:nwTo(15000)});if(!r.ok)throw 0;const raw=await r.text();if(/consent\.google|Before you continue|Antes de continuar/i.test(raw.slice(0,1500)))throw 0;const x=nwClean(raw);if(x.length<120)throw 0;return x}
+async function nwBody(id){const it=nwIt(id);if(!it||!nwOk(it.l)||NB[id])return;NB[id]={s:0,x:''};try{NB[id]={s:1,x:await nwArt(it.l)}}catch{NB[id]={s:2,x:''}}const k=Object.keys(NB);if(k.length>40)delete NB[k[0]];if($('#fd'))fdraw()}
+const nwBx=(id,it)=>{const b=NB[id],r=it.r||[];return(b?.s===1?`<div class="po-t nwb">${esc(b.x)}</div>`:b?.s===0?'<div class="po-t nwb dim">Carregando a matéria…</div>':'')+(r.length?`<div class="po-t nwb"><b>Veja também</b>${r.map(x=>'<br>• '+esc(x)).join('')}</div>`:'')};
 function nwParse(x){
  const d=new DOMParser().parseFromString(x,'text/xml');
- return[...d.querySelectorAll('item')].map(i=>{const[t,s]=nwSplit(i.querySelector('title')?.textContent,i.querySelector('source')?.textContent),l=(i.querySelector('link')?.textContent||'').trim(),ts=Date.parse(i.querySelector('pubDate')?.textContent||'');return{t,s,l,ts:isNaN(ts)?0:ts}}).filter(x=>x.t&&nwOk(x.l))
+ return[...d.querySelectorAll('item')].map(i=>{const[t,s]=nwSplit(i.querySelector('title')?.textContent,i.querySelector('source')?.textContent),l=(i.querySelector('link')?.textContent||'').trim(),ts=Date.parse(i.querySelector('pubDate')?.textContent||'');return{t,s,l,ts:isNaN(ts)?0:ts,r:nwRel(i.querySelector('description')?.textContent,t)}}).filter(x=>x.t&&nwOk(x.l))
 }
 async function nwFetch(u){
  const px=[[x=>`https://api.allorigins.win/raw?url=${encodeURIComponent(x)}`,0],[x=>`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(x)}`,0],[x=>`https://api.allorigins.win/get?url=${encodeURIComponent(x)}`,1],[x=>`https://corsproxy.io/?url=${encodeURIComponent(x)}`,0]];
  const one=async([f,j])=>{const r=await fetch(f(u),{signal:nwTo()});if(!r.ok)throw 0;let t=await r.text();if(j)t=JSON.parse(t).contents||'';const a=nwParse(t);if(!a.length)throw 0;return a};
- const rj=async()=>{const r=await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(u)}`,{signal:nwTo()});const j=await r.json();const a=(j?.items||[]).map(i=>{const[t,s]=nwSplit(i.title,'');const ts=Date.parse(String(i.pubDate||'').replace(' ','T')+'Z');return{t,s,l:String(i.link||'').trim(),ts:isNaN(ts)?0:ts}}).filter(x=>x.t&&nwOk(x.l));if(!a.length)throw 0;return a};
+ const rj=async()=>{const r=await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(u)}`,{signal:nwTo()});const j=await r.json();const a=(j?.items||[]).map(i=>{const[t,s]=nwSplit(i.title,'');const ts=Date.parse(String(i.pubDate||'').replace(' ','T')+'Z');return{t,s,l:String(i.link||'').trim(),ts:isNaN(ts)?0:ts,r:nwRel(i.description,t)}}).filter(x=>x.t&&nwOk(x.l));if(!a.length)throw 0;return a};
  try{return await Promise.any([rj(),...px.map(one)])}catch{return[]}
 }
 async function nwLoad(){
@@ -3158,8 +3165,8 @@ async function nwLoad(){
 }
 function nwH(k){
  if(k==='nw#e')return`<div class="fp"><div class="po-h"><span class="av">📰</span><div><b>Google Notícias</b><small class="dim">Brasil</small></div></div><div class="po-t nwt">${NW.busy?'Carregando as notícias da sua região…':'Não consegui carregar as notícias aqui dentro do app.'}</div><a class="nwl" href="${esc(nwHome)}" target="_blank" rel="noopener noreferrer">Abrir Google Notícias ↗</a>${NW.busy?'':'<button class="nwl" data-a="nwre" style="border:0;width:calc(100% - 20px);cursor:pointer;background:var(--s2);color:var(--br);margin-top:6px">Tentar de novo</button>'}<div style="height:10px"></div></div>`;
- const id=k.slice(3),it=nwIt(id);if(!it)return'';const p=S.nw?.[id]||{likes:{},cm:[]},mine=p.likes[ME()]?rxv(p.likes[ME()]):'',cn={};for(const u in p.likes){const e=rxv(p.likes[u]);cn[e]=(cn[e]||0)+1}const n=Object.keys(p.likes).length,tp=Object.keys(cn).sort((x,y)=>cn[y]-cn[x]).slice(0,3).join(''),cm=p.cm,K=`data-i="${id}"`;
- return`<div class="fp"><div class="po-h"><span class="av">📰</span><div><b>${esc(it.s||'Google Notícias')}</b><small class="dim">Google Notícias${it.ts?' · '+dt(it.ts):''}</small></div></div><div class="po-t nwt">${esc(it.t)}</div><a class="nwl" href="${esc(it.l)}" target="_blank" rel="noopener noreferrer">Ler matéria ↗</a>${n||cm.length?`<div class="po-n">${n?`<span data-a="nwwho" ${K}>${tp} ${n}</span>`:''}<span class="sp"></span>${cm.length?`<span data-a="nwcom" ${K}>${cm.length} comentário${cm.length>1?'s':''}</span>`:''}</div>`:''}<div class="po-a"><button data-a="nwrx" ${K} class="${mine?'on':''}">${mine||'🤍'} ${mine?'Reagiu':'Reagir'}</button><button data-a="nwcom" ${K}>💬 Comentar</button></div>${cm.slice(-3).map(fcmH).join('')}${cm.length>3?`<div class="po-m"><button data-a="nwcom" ${K}>Ver todos os ${cm.length} comentários</button></div>`:'<div style="height:10px"></div>'}</div>`
+ const id=k.slice(3),it=nwIt(id);if(!it)return'';nwBody(id);const p=S.nw?.[id]||{likes:{},cm:[]},mine=p.likes[ME()]?rxv(p.likes[ME()]):'',cn={};for(const u in p.likes){const e=rxv(p.likes[u]);cn[e]=(cn[e]||0)+1}const n=Object.keys(p.likes).length,tp=Object.keys(cn).sort((x,y)=>cn[y]-cn[x]).slice(0,3).join(''),cm=p.cm,K=`data-i="${id}"`;
+ return`<div class="fp"><div class="po-h"><span class="av">📰</span><div><b>${esc(it.s||'Google Notícias')}</b><small class="dim">Google Notícias${it.ts?' · '+dt(it.ts):''}</small></div></div><div class="po-t nwt">${esc(it.t)}</div>${nwBx(id,it)}<a class="nwl" href="${esc(it.l)}" target="_blank" rel="noopener noreferrer">Ler matéria ↗</a>${n||cm.length?`<div class="po-n">${n?`<span data-a="nwwho" ${K}>${tp} ${n}</span>`:''}<span class="sp"></span>${cm.length?`<span data-a="nwcom" ${K}>${cm.length} comentário${cm.length>1?'s':''}</span>`:''}</div>`:''}<div class="po-a"><button data-a="nwrx" ${K} class="${mine?'on':''}">${mine||'🤍'} ${mine?'Reagiu':'Reagir'}</button><button data-a="nwcom" ${K}>💬 Comentar</button></div>${cm.slice(-3).map(fcmH).join('')}${cm.length>3?`<div class="po-m"><button data-a="nwcom" ${K}>Ver todos os ${cm.length} comentários</button></div>`:'<div style="height:10px"></div>'}</div>`
 }
 boot();
 </script>
