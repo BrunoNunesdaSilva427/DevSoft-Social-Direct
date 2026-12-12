@@ -229,7 +229,7 @@ mark{background:#ffd54f;color:#000;border-radius:3px;padding:0 1px}
 .po-ca{width:30px;height:30px;font-size:14px}.fp img.av,.fp img.po-ca{max-height:none;border-radius:50%!important}.fp img.av{width:40px;height:40px}.fp img.po-ca{width:30px;height:30px}
 .po-m{padding:8px 14px 12px}.po-m button{font-size:15px;color:var(--dim);padding:2px 0;text-decoration:underline}
 .po-w{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}.po-cl{max-height:40vh;overflow:auto;padding-bottom:6px}
-.po-rx{display:flex;justify-content:space-around;flex-wrap:wrap}.po-rx button{font-size:30px;padding:4px 6px}.po-rx .on{background:var(--s2);border-radius:50%}
+.po-rx{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;justify-items:center}.po-rx button{font-size:28px;padding:4px 2px}.po-rx .on{background:var(--s2);border-radius:50%}
 [data-t=win8]{--bg:#180052;--s:#180052;--s2:#2e1a78;--bd:#3d2a8a;--ac:#00aba9;--ac2:#fff;--dim:#c3b9ee;--tx:#fff;--br:#fff;--me:#008a00;--on:#fff;--g:none;--er:#d93025;--ok:#128a4a;--f:'Segoe UI Variable','Segoe UI',Roboto,system-ui,sans-serif}
 [data-t=win10]{--bg:#f2f2f2;--s:#fff;--s2:#e6e6e6;--bd:#d6d6d6;--ac:#0078d4;--ac2:#005a9e;--dim:#666;--tx:#222;--br:#000;--me:#cce4f7;--on:#fff;--g:none;--er:#d93025;--ok:#128a4a;--f:'Segoe UI Variable','Segoe UI',Roboto,system-ui,sans-serif}
 [data-t=win11]{--bg:#f9f9f9;--s:#fff;--s2:#eef1f6;--bd:#e3e6ec;--ac:#005fb8;--ac2:#005fb8;--dim:#616975;--tx:#1b1b1b;--br:#111;--me:#d3e6fb;--on:#fff;--g:none;--er:#d93025;--ok:#128a4a;--f:'Segoe UI Variable','Segoe UI',Roboto,system-ui,sans-serif}
@@ -2193,7 +2193,7 @@ const act={reg,login,...ACT2,...ACT3,...ACT4,...ACT5,...ACT6,
  stgo(b){stview(b.dataset.u,+b.dataset.i)},
  stdel(b){const x=S.my[+b.dataset.i];if(x){Object.keys(x.to).forEach(u=>op(u,{t:'sdl',id:x.id}));vwipe(x.vd);S.my.splice(+b.dataset.i,1)}save();act.x();render()}};
 const F48=1728e5,F7=6048e5,fkey=(a,id)=>a+'|'+id,fimgs=a=>(Array.isArray(a)?a:[]).slice(0,4).map(okImg).filter(x=>x&&x.length<2e6),fcm=a=>{const r=(Array.isArray(a)?a:[]).slice(-100).map(c=>({id:String(c.id),u:String(c.u),t:String(c.t||'').slice(0,300),ts:+c.ts||0,i:fcim(c.i)})).filter(c=>okU(c.u)&&(c.t||c.i));fcTrim(r);return r};
-const FRX=['❤️','👍','😂','😮','😢','🙏'],rxv=v=>FRX.includes(v)?v:'❤️',flk=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k])=>okU(k)).slice(0,300).map(([k,v])=>[k,rxv(v)]));
+const FRX=['❤️','👍','😂','😮','😢','🙏','😍','🔥','👏','😡','🤬','👎','🤮','😴','🙄','🤡','💩','🖕'],rxv=v=>FRX.includes(v)?v:'❤️',flk=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k])=>okU(k)).slice(0,300).map(([k,v])=>[k,rxv(v)]));
 function flushF(now){for(const p of Object.values(S.feed)){if(p.a!==ME()||p.exp<=now)continue;for(const d in p.to){const c=conns[d],k='f'+p.id+d;if(!c?.open)continue;if(p.to[d]){if(p.vd&&!p.vt?.[d]&&!(sent['vf'+p.id+d]>now-20000))sendV(c,p,'f');continue}if(sent[k]>now-20000)continue;sent[k]=now;c.send({t:'fp',p:{id:p.id,ts:p.ts,exp:p.exp,txt:p.txt,imgs:p.imgs,vd:vmeta(p.vd),v:p.v,likes:p.likes,cm:p.cm,pl:plOut(p.pl)}})}}}
 const fupd=p=>{for(const u in p.to)if(p.to[u])opx(u,{t:'fu',id:p.id,likes:p.likes,cm:p.cm,pc:p.pl?tally(p.pl):0})};
 function fapply(p,u,d){if(d.t==='fl'){if(d.on){p.likes[u]=rxv(d.e);((p.an??={})[u]??={}).rt??=Date.now()}else delete p.likes[u]}else{const t=String(d.txt||'').trim().slice(0,300),i=fcim(d.i);if(!(t||i)||p.cm.length>=100||p.cm.some(c=>c.id===d.cid))return;p.cm.push({id:String(d.cid),u,t,ts:Date.now(),i});fcTrim(p.cm)}fupd(p)}
