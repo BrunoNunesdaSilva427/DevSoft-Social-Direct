@@ -27,6 +27,8 @@ select{color-scheme:dark;cursor:pointer}
 [data-t=claro] select{color-scheme:light}
 select option{background:var(--s2);color:var(--tx)}
 textarea{min-height:76px}
+#fc{resize:none;min-height:44px;max-height:40dvh;line-height:1.35;overflow-y:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+.po-c>div{white-space:pre-wrap}
 #pb{min-height:96px}#ps{min-height:84px}
 button{background:none;border:0;cursor:pointer;color:var(--ac2);font-size:19px;padding:6px 8px}
 input,textarea,select{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:9px 12px;outline:0;width:100%}
@@ -689,13 +691,17 @@ html[data-t=exercito] .bd,html[data-t=pf] .bd{border-radius:3px!important}
 .vbox.yt.full,.vbox.yt:fullscreen{padding:10px}
 #phr{display:flex;gap:6px;align-items:center;padding:4px 8px;border-bottom:1px solid var(--bd)}
 #phr button{font-size:15px;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;white-space:nowrap}
-#phr #phb{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis}
+#phr #phb,#phr #pcb{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis}
 #phr .bd{margin-left:6px}
-.md.phw{width:min(96vw,860px)}
-.phh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:4px 0 8px;background:var(--s);border-bottom:1px solid var(--bd)}
-.phh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--br)}
-.phm{display:flex;flex-direction:column;gap:6px;padding:6px 0}
-.md.phw .m{max-width:86%}
+#phov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--s);color:var(--tx);animation:aFade .18s}
+.pvh{display:flex;align-items:center;gap:10px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid var(--bd)}
+.pvh>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--br)}
+.pvh>button{font-size:20px;color:var(--tx);flex:none}
+.pvb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.pvb.l{padding:0;gap:0;background:var(--s)}
+.pvb.l>p{padding:8px 10px}
+.pvf{padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--bd)}
+.pvf button{width:100%}
 .qri{display:block;max-width:100%;margin:0 auto;border-radius:8px;background:#fff}
 </style>
 </head>
@@ -804,6 +810,7 @@ let IMP,S,K,P,cur,pend='',tmpAv='',conns=devProxy(),sent={},tryAt={},tmr,sv,lock
 const CK=()=>MK||cur;const isT=u=>!!S?.trust?.[u],trElig=k=>{const c=S?.chats?.[k];return!!c&&!c.g&&!c.sv&&!c.ad&&okU(k)},trBtn=k=>`<button data-a="tr1">${isT(k)?'🙅 Remover como pessoa confiável':'🤝 Marcar como pessoa confiável'}</button>`;
 const pid=u=>'dsn-'+u,uid=()=>crypto.randomUUID(),ME=()=>S.me.u,clean=v=>v.trim().toLowerCase().replace(/^@/,''),okU=u=>/^[a-z0-9_]{3,20}$/.test(u);
 const tm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),dt=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const fitC=t=>{t.style.height='';if(t.value&&t.offsetParent)t.style.height=Math.min(t.scrollHeight+2,Math.round(innerHeight*.4))+'px'};
 const fit=()=>{const t=$('#in');if(!t)return;t.style.height='';if(t.value&&t.offsetParent)t.style.height=t.scrollHeight+2+'px'};
 const put=(e,h)=>{const k=h.replace(/(class="mk"[^>]*>)[^<]*/g,'$1');if(e._k!==k){e._k=k;e.innerHTML=h}};
 const tools=v=>$('#comp')?.classList.toggle('tools',v);
@@ -824,7 +831,7 @@ const enc=async(o,k=K)=>{const iv=crypto.getRandomValues(new Uint8Array(12));ret
 const dec=async b=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.iv},K,b.d)));
 let sqp=Promise.resolve(),dirty=0;
 const saveNow=()=>{clearTimeout(sv);dirty=0;return sqp=sqp.then(async()=>{if(S&&K)await idb('readwrite','blob',await enc(S))}).catch(()=>{})};
-const save=()=>{dirty=1;clearTimeout(sv);sv=setTimeout(saveNow,400)};
+const save=()=>{syTouch();dirty=1;clearTimeout(sv);sv=setTimeout(saveNow,400)};
 addEventListener('pagehide',()=>{if(dirty)saveNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)saveNow()});
 const XS={},XR={},PR={},URLS={},LD={},MAX=104857600,CH=32768,sl=ms=>new Promise(r=>setTimeout(r,ms));
 const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
@@ -1077,7 +1084,7 @@ addEventListener('offline',()=>{st('sem internet · fila de envio ativa');render
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S&&cur&&S.chats[cur]?.unread){S.chats[cur].unread=0;save();render()}sync()}});
 ['pageshow','focus'].forEach(v=>addEventListener(v,()=>sync()));document.addEventListener('resume',()=>sync());
 const inChat=()=>!!$('.app')?.classList.contains('open'),goBack=()=>{$('.app')?.classList.remove('open');cur=null;csReset();render()};
-addEventListener('popstate',()=>{if(!$('#mo').hidden&&!lockM){act.x();if(inChat())history.pushState({c:1},'');return}if(inChat())goBack()});
+addEventListener('popstate',()=>{if($('#phov')){phRm();return}if(!$('#mo').hidden&&!lockM){act.x();if(inChat())history.pushState({c:1},'');return}if(inChat())goBack()});
 const TU='b70b88c33065b5c75efb8183',TP='2VxeRIwLJJ54FHvV',ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},
  ...['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'].map(u=>({urls:u,username:TU,credential:TP}))]};
 async function mic(key,cid,v){try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:v?{facingMode:'user'}:false});call={cid,key,pcs:{},auds:{},rv:{},rs:{},stream:s,muted:false,v:!!v,t:Date.now()};cvid();cbar();return 1}catch{warn('Não foi possível usar o microfone. Verifique a permissão do aplicativo.');return 0}}
@@ -1468,7 +1475,7 @@ document.addEventListener('keydown',e=>{const r=$('#rl');if(e.key==='Escape'&&r&
 document.addEventListener('keydown',e=>{if(!$('#rlv')||!$('#mo').hidden||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;e.preventDefault();e.stopImmediatePropagation();rgo(e.key==='ArrowRight'?1:-1)},true);
 async function rlRun(more){if(RL.busy)return;RL.busy=1;rlStat('Carregando…');let msg='',list=[];const ts=RL.d.t.length?RL.d.t:['Humor'],pick=rlShuf(ts).slice(0,4);{const rs=await Promise.allSettled(pick.map(t=>rlSrc(t,more)));rs.forEach(r=>{if(r.status==='fulfilled')list=list.concat(r.value)});const bad=rs.find(r=>r.status==='rejected');if(bad){const m=String(bad.reason?.message||'');msg=/quota|rateLimit/i.test(m)?'Limite diário do YouTube atingido. Mostrando o que já foi carregado.':/keyInvalid|API key|forbidden|ipRefererBlocked|accessNotConfigured/i.test(m)?'A chave da API foi recusada. Confira a chave e a restrição de domínio.':'Não foi possível buscar agora. Verifique a conexão.';if(!list.length)ts.forEach(t=>{list=list.concat(RL.d.c[t]?.i||[])})}}
 const seen=new Set(RL.items.map(v=>v.id));let add=rlShuf(list).filter(v=>!seen.has(v.id)&&seen.add(v.id));if(more&&!add.length)RL.dry=1;RL.items=RL.items.concat(add);RL.busy=0;RL.ld=0;if(!$('#rlv'))return;rdraw(0);rlStat(msg)}
-function shell(){$('#root').innerHTML=`<div class="app"><aside class="side"><header><span id="meA" data-a="qrme" title="Meu QR Code"></span><b id="meN" data-a="prof"></b><small id="stat" class="dim"></small><div class="sha"><button data-a="set" title="Configurações">⚙</button><button data-a="fopen" title="Feed">📰<small id="fbn"></small></button><button data-a="rls" title="Shorts" aria-label="Shorts">🎬</button><button data-a="mcp" title="Chamadas perdidas" aria-label="Chamadas perdidas">📵<small id="mcn" class="bd"></small></button><button data-a="shield" title="Central de Segurança" aria-label="Central de Segurança">🛡️<small id="thn" class="bd"></small></button><button data-a="bot" title="Bot de anúncios">🤖</button><button data-a="saved" title="Anotações salvas">💾</button><button data-a="tops" title="Tópicos arquivados">🗂</button><button data-a="new" title="Nova conversa">＋</button></div></header><div id="gs" role="search"><span class="gi" aria-hidden="true">🔍</span><input id="gsq" type="text" inputmode="search" enterkeyhint="search" placeholder="Buscar contatos e perfis públicos" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" aria-label="Buscar contatos e perfis públicos"><button id="gsx" data-a="gsx" hidden title="Limpar busca" aria-label="Limpar busca">✕</button></div><div id="gsr" hidden></div><div id="sb"></div><div id="fb" hidden></div><div id="bar" hidden></div><div id="phr"><button id="phb" data-a="phv" hidden>📱 Conversas no smartphone<small id="phn" class="bd"></small></button><button data-a="dsy" title="Sincronizar conversas entre celular e computador">🔄 Sincronizar</button></div><div id="list"></div><div class="cp">DevSoft Social Direct · Copyright © 2026 Bruno Nunes da Silva</div></aside><main><header id="chh"></header><div id="cs" hidden></div><div id="pnb" hidden></div><div id="msb" hidden></div><div id="msgs"></div><div id="iaw" hidden></div><div id="gmu" hidden></div><div id="ub" hidden>🚫 Você bloqueou este usuário.<button class="pri" data-a="ubk">Desbloquear</button></div><div id="comp" hidden><div id="pv"></div><div id="ep" hidden></div><div id="tools"><button data-a="emj" title="Emojis">😊</button><button data-a="att" title="Anexar imagem, documento, áudio ou vídeo">📎</button><button id="once" data-a="once" title="Visualização única">👁</button><button data-a="sch" title="Agendar">⏰</button><button data-a="dict" title="Transcrever minha fala em texto">🗣</button><button data-a="plnew" title="Criar enquete">📊</button><input id="at" type="datetime-local" hidden></div><button data-a="rec" title="Gravar mensagem de áudio (toque de novo para enviar)">🎙</button><textarea id="in" rows="1" placeholder="Mensagem"></textarea><button data-a="more" title="Mais opções" aria-label="Mais opções">＋</button><button data-a="send" title="Enviar">➤</button><input type="file" id="f" hidden></div></main></div>`}
+function shell(){$('#root').innerHTML=`<div class="app"><aside class="side"><header><span id="meA" data-a="qrme" title="Meu QR Code"></span><b id="meN" data-a="prof"></b><small id="stat" class="dim"></small><div class="sha"><button data-a="set" title="Configurações">⚙</button><button data-a="fopen" title="Feed">📰<small id="fbn"></small></button><button data-a="rls" title="Shorts" aria-label="Shorts">🎬</button><button data-a="mcp" title="Chamadas perdidas" aria-label="Chamadas perdidas">📵<small id="mcn" class="bd"></small></button><button data-a="shield" title="Central de Segurança" aria-label="Central de Segurança">🛡️<small id="thn" class="bd"></small></button><button data-a="bot" title="Bot de anúncios">🤖</button><button data-a="saved" title="Anotações salvas">💾</button><button data-a="tops" title="Tópicos arquivados">🗂</button><button data-a="new" title="Nova conversa">＋</button></div></header><div id="gs" role="search"><span class="gi" aria-hidden="true">🔍</span><input id="gsq" type="text" inputmode="search" enterkeyhint="search" placeholder="Buscar contatos e perfis públicos" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" aria-label="Buscar contatos e perfis públicos"><button id="gsx" data-a="gsx" hidden title="Limpar busca" aria-label="Limpar busca">✕</button></div><div id="gsr" hidden></div><div id="sb"></div><div id="fb" hidden></div><div id="bar" hidden></div><div id="phr"><button id="phb" data-a="phv" hidden>📱 Conversas no smartphone<small id="phn" class="bd"></small></button><button id="pcb" data-a="pcv" hidden>💻 Conversas no computador<small id="pcn" class="bd"></small></button><button data-a="dsy" title="Sincronizar tudo entre celular e computador">🔄 Sincronizar</button></div><div id="list"></div><div class="cp">DevSoft Social Direct · Copyright © 2026 Bruno Nunes da Silva</div></aside><main><header id="chh"></header><div id="cs" hidden></div><div id="pnb" hidden></div><div id="msb" hidden></div><div id="msgs"></div><div id="iaw" hidden></div><div id="gmu" hidden></div><div id="ub" hidden>🚫 Você bloqueou este usuário.<button class="pri" data-a="ubk">Desbloquear</button></div><div id="comp" hidden><div id="pv"></div><div id="ep" hidden></div><div id="tools"><button data-a="emj" title="Emojis">😊</button><button data-a="att" title="Anexar imagem, documento, áudio ou vídeo">📎</button><button id="once" data-a="once" title="Visualização única">👁</button><button data-a="sch" title="Agendar">⏰</button><button data-a="dict" title="Transcrever minha fala em texto">🗣</button><button data-a="plnew" title="Criar enquete">📊</button><input id="at" type="datetime-local" hidden></div><button data-a="rec" title="Gravar mensagem de áudio (toque de novo para enviar)">🎙</button><textarea id="in" rows="1" placeholder="Mensagem"></textarea><button data-a="more" title="Mais opções" aria-label="Mais opções">＋</button><button data-a="send" title="Enviar">➤</button><input type="file" id="f" hidden></div></main></div>`}
 const prev=m=>m.del?'🚫 Mensagem apagada':m.sys?esc(m.txt):m.once?'👁 Visualização única':m.f?ic(m.f.type)+' '+esc(m.f.name):m.img&&!m.txt?'📷 Foto':esc(m.from!==ME()&&m.tr&&!m.so?m.tr.t:m.txt);
 function bub(m,ch){const mine=m.from===ME();if(m.sys)return`<div class="sys">${esc(m.txt)}</div>`;if(m.del)return`<div class="m ${mine?'me':''}" data-a="mact" data-id="${esc(m.id)}"><i class="dim">🚫 ${m.by?'Apagada pela moderação':mine?'Você apagou esta mensagem':'Mensagem apagada'}</i></div>`;let b;
  if(m.once)b=mine?`<i class="dim">👁 ${m.seen?'Aberta':'Visualização única'}</i>`:m.gone?'<i class="dim">👁 Mensagem aberta</i>':`<button class="once" data-a="open" data-id="${esc(m.id)}">👁 Toque para abrir (só 1 vez)</button>`;
@@ -1994,7 +2001,7 @@ Object.assign(act,{
   const t=(p.a===ME()?'📰 Minha publicação':'📰 Publicação de '+dn(p.a))+(p.txt?'\n\n'+p.txt:'')+(p.imgs.length>1?'\n\n📷 +'+(p.imgs.length-1)+' foto(s)':'')+(p.vd?'\n\n🎬 Contém vídeo':'');
   for(const k of ks){const ch=S.chats[k]??={key:k,msgs:[]};post(ch,{txt:t,img:p.imgs[0]||'',tmp:ch.tmp||0})}
   if(p.a!==ME())op(p.a,{t:'fe',id:p.id,k:'s'});FSK='';saveNow();flush();act.x();render();warn('Publicação compartilhada ✓')},
- fcom(b){FCI='';const p=S.feed[b.dataset.k];if(!p)return;modal(`<h3>Comentários</h3><div class="po-cl">${p.cm.filter(c=>!S.blocked[c.u]).map(fcmH).join('')||'<p class="dim">Nenhum comentário ainda.</p>'}</div><input id="fc" maxlength="300" placeholder="Escreva um comentário"><div id="fcp"></div><div id="fcv" hidden></div><div class="row"><button data-a="fccam">📷 Câmera</button><button data-a="fcgal">🖼 Imagem</button></div><input type="file" id="fcf" accept="image/*" hidden><input type="file" id="fcc" accept="image/*" capture="environment" hidden><button class="pri" data-a="fsend" data-k="${esc(b.dataset.k)}">Enviar</button><button data-a="x">Fechar</button>`)},
+ fcom(b){FCI='';const p=S.feed[b.dataset.k];if(!p)return;modal(`<h3>Comentários</h3><div class="po-cl">${p.cm.filter(c=>!S.blocked[c.u]).map(fcmH).join('')||'<p class="dim">Nenhum comentário ainda.</p>'}</div><textarea id="fc" rows="1" maxlength="300" placeholder="Escreva um comentário"></textarea><div id="fcp"></div><div id="fcv" hidden></div><div class="row"><button data-a="fccam">📷 Câmera</button><button data-a="fcgal">🖼 Imagem</button></div><input type="file" id="fcf" accept="image/*" hidden><input type="file" id="fcc" accept="image/*" capture="environment" hidden><button class="pri" data-a="fsend" data-k="${esc(b.dataset.k)}">Enviar</button><button data-a="x">Fechar</button>`)},
  async fsend(b){const p=S.feed[b.dataset.k],txt=$('#fc').value.trim(),im=FCI;if(!p||!(txt||im))return act.x();const mh=await modScan({t:[txt],i:im?[im]:[]});if(mh)return modOutHit(mh,'comentário',()=>act.x());const d={t:'fm',id:p.id,cid:uid(),txt};if(im)d.i=im;if(p.a===ME())fapply(p,ME(),d);else{p.cm.push({id:d.cid,u:ME(),t:txt,ts:Date.now(),i:im});fcTrim(p.cm);op(p.a,d)}act.x();fsave()},
  fedit(b){const p=S.feed[b.dataset.k];if(p)modal(`<h3>Editar publicação</h3><textarea id="ft" rows="6" maxlength="2000">${esc(p.txt)}</textarea><div class="fact"><button data-a="x">Cancelar</button><button class="pri" data-a="fed2" data-k="${esc(b.dataset.k)}">Salvar</button></div>`);$('#mo .md').classList.add('fm')},
  async fed2(b){const p=S.feed[b.dataset.k],t=$('#ft').value.trim(),mh=t?await modScan({t:[t]}):null;if(mh)return modOutHit(mh,'feed',()=>act.x());if(p&&(t||p.imgs.length||p.vd||p.pl)){const nm=mns(t).filter(u=>!mns(p.txt).includes(u));nm.forEach(u=>p.to[u]??=0);mnSend('f',p.id,nm);p.txt=t;p.v++;p.ed=1;for(const u in p.to){p.to[u]=0;delete sent['f'+p.id+u]}}act.x();fsave()},
@@ -2104,7 +2111,7 @@ document.addEventListener('click',e=>{if($('#mo').hidden)MK=null;const b=e.targe
 $('#mo').onclick=e=>{if(e.target.id==='mo'&&!lockM)act.x()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mo').hidden&&!lockM&&!document.fullscreenElement&&!document.webkitFullscreenElement)act.x()});
 ['fullscreenchange','webkitfullscreenchange'].forEach(v=>document.addEventListener(v,vsync));
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.closest('.auth'))$('.pri').click();else if(e.target.id==='in'&&!e.shiftKey){e.preventDefault();send()}else if(e.target.id==='csq'){e.preventDefault();act.csup()}else if(e.target.id==='strp'){e.preventDefault();$('[data-a=strp]').click()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.closest('.auth'))$('.pri').click();else if(e.target.id==='in'&&!e.shiftKey){e.preventDefault();send()}else if(e.target.id==='csq'){e.preventDefault();act.csup()}else if(e.target.id==='strp'){e.preventDefault();$('[data-a=strp]').click()}else if(e.target.id==='fc'&&!e.shiftKey){e.preventDefault();$('[data-a=fsend]')?.click()}});
 document.addEventListener('change',async e=>{const t=e.target,f=t.files?.[0];if(t.id==='sta'){$('#stl').hidden=t.value!=='sel';$('#stcl').hidden=t.value!=='cir'}if(!f)return;
  if(t.id==='f')attach(f);
  else if(t.id==='sf'){if(STU)URL.revokeObjectURL(STU);STU='';stVid=null;stImg='';$('#stp').innerHTML='';
@@ -2115,7 +2122,7 @@ document.addEventListener('change',async e=>{const t=e.target,f=t.files?.[0];if(
  else if(t.id==='imp'){try{IMP=await readBackup(f);const has=await idb('readonly','salt');
   modal(`<h3>Importar backup?</h3><p>${has?'<b>A conta, as conversas e os contatos deste aplicativo serão substituídos</b> pelos do backup. Não dá para desfazer.':'Os dados do backup serão gravados neste aplicativo.'}</p><p class="dim" style="font-size:14px">${IMP.files?IMP.files.length+' anexo(s) incluído(s).':'Backup no formato antigo: não contém os anexos.'}</p><input id="ipw" type="password" placeholder="senha do backup"><p id="er2" class="er"></p><button class="pri" data-a="impgo">${has?'Substituir e importar':'Importar'}</button><button data-a="x">Cancelar</button>`)}catch{warn('Este arquivo não é um backup válido.')}}
  t.value=''});
-document.addEventListener('input',e=>{if(e.target.id==='csq'){SRQ=e.target.value.trim().toLowerCase();csList();SRX=Math.max(0,SRI.length-1);csGo()}if(e.target.id==='sq')srch();if(e.target.id==='gsq')gsr();if(e.target.id==='in'){fit();if(e.target.value)typing('t')}});
+document.addEventListener('input',e=>{if(e.target.id==='csq'){SRQ=e.target.value.trim().toLowerCase();csList();SRX=Math.max(0,SRI.length-1);csGo()}if(e.target.id==='sq')srch();if(e.target.id==='gsq')gsr();if(e.target.id==='in'){fit();if(e.target.value)typing('t')}if(e.target.id==='fc')fitC(e.target)});
 const MODL={porn:'Conteúdo pornográfico ou sexual explícito',csam:'Conteúdo de exploração sexual de menores',drugs:'Drogas ilícitas',insult:'Insultos, ofensas ou ameaças',illegal:'Atividade ilegal',malware:'Vírus, malware ou arquivo perigoso',offensive:'Linguagem imprópria',nsfw:'Imagem ou vídeo pornográfico',phish:'Link falso ou malicioso (listas públicas de phishing e malware)',short:'Link encurtado que não pode ser verificado',iplink:'Link para endereço IP direto',file:'Arquivo que não pôde ser verificado',repeat:'Reincidência de conteúdo impróprio',scam:'Link suspeito (possível golpe ou imitação de marca conhecida)',sext:'Extorsão: ameaça de vazar vídeos, fotos ou conversas para exigir pagamento (sextorsão)',golpe:'Mensagem com características de golpe (extorsão, pedido de dinheiro suspeito, código ou senha)',fake:'Golpe do falso advogado ou delegado (acusação de crime sexual para extorquir dinheiro)'};
 const SEV={offensive:'block',short:'block',iplink:'block',file:'block'};
 const MODW=new Set(['pay','urg','dem']);
@@ -2479,7 +2486,7 @@ async function ban(r,w){if(!S||S.ban)return;S.ban={c:r.c,w:w||'',at:Date.now(),u
  setTimeout(()=>{devAll().forEach(c=>{try{c.close()}catch{}});try{P?.destroy()}catch{}try{MQL.forEach(q=>q.end(true))}catch{}},1500)}
 function banScreen(){const b=S?.ban||modLocalBan()||{};document.querySelectorAll('#cv').forEach(e=>e.remove());$('#cb').hidden=true;$('#fd')?.remove();
  $('#root').innerHTML=`<div class="auth"><h1>🚫 CONTA <span>BLOQUEADA</span></h1><p style="color:var(--br);font-size:19px">Sua conta foi bloqueada por violar as regras de uso.</p><p><b>Motivo:</b> ${esc(MODL[b.c]||'Conteúdo proibido')}</p>${b.w?`<p class="dim">Onde: ${esc(b.w)}</p>`:''}<p class="dim">${dt(b.at||Date.now())}</p><p class="dim">O conteúdo foi apagado. Nenhuma mensagem, story ou publicação pode ser enviada ou recebida com esta conta.</p><button data-a="wipe0">Apagar conta neste aplicativo</button><button data-a="lock">Sair</button></div>`}
-const LPC=new Map(),LPQ=new Set();let LPT=0,SY=null,SYG=null,PHD=null;
+const LPC=new Map(),LPQ=new Set();let LPT=0,SY=null,SYG=null,PHC={};
 const lpOn=()=>!!S&&S.me.lp!==false;
 function lpFirst(t){const m=String(t||'').match(URLR);if(!m)return'';const p=m[0];return/^www\./i.test(p)?'https://'+p:p}
 function lpHost(u){try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))return'';const h=x.hostname.toLowerCase();if(!h.includes('.')||/^[\d.]+$/.test(h)||h.includes(':')||/\.(local|internal|lan|onion)$/.test(h))return'';return h.replace(/^www\./,'')}catch{return''}}
@@ -2529,7 +2536,7 @@ async function syHostGo(){const u=clean($('#syu').value),pw=$('#syp').value;
  SY={pe,sid,tok,key,fail:0,t:setTimeout(()=>{syStop();sySay('⏱ QR Code expirado. Gere outro.')},18e4)};
  pe.on('open',()=>{if(SY?.pe!==pe)return;const b=base(),link=b?b+'#sync='+sid+'&u='+ME()+'&t='+tok:'',txt=link||['DSS1',ME(),sid,tok].join('|');let h;
   try{const q=window.qrcode(0,'M');q.addData(txt);q.make();h=`<img class="qri" alt="QR Code" src="${q.createDataURL(6,4)}">`}catch{h='<p class="er">Não foi possível gerar o QR Code.</p>'}
-  modal(`<h3>💻 Receber conversas do celular</h3>${h}<p class="dim" style="text-align:center;font-size:15px">No celular: Sincronizar › Celular › escanear este QR Code${link?', ou abra o link abaixo':''}.</p><p id="sys" class="dim" style="text-align:center">Aguardando o celular… (válido por 3 minutos)</p>${link?`<input id="lk" readonly value="${esc(link)}"><div class="row"><button class="pri" data-a="cpl">Copiar link</button><button data-a="dsycx">Cancelar</button></div>`:'<button data-a="dsycx">Cancelar</button>'}`)});
+  modal(`<h3>💻 Sincronizar com o celular</h3>${h}<p class="dim" style="text-align:center;font-size:15px">No celular: Sincronizar › Celular › escanear este QR Code${link?', ou abra o link abaixo':''}.</p><p id="sys" class="dim" style="text-align:center">Aguardando o celular… (válido por 3 minutos)</p>${link?`<input id="lk" readonly value="${esc(link)}"><div class="row"><button class="pri" data-a="cpl">Copiar link</button><button data-a="dsycx">Cancelar</button></div>`:'<button data-a="dsycx">Cancelar</button>'}`)});
  pe.on('connection',c=>{if(SY?.pe!==pe||SY.c||SY.done){try{c.close()}catch{}return}SY.c=c;SY.nh=b64u(rnd(16));SY.auth=0;
   c.on('open',()=>c.send({t:'ch',n:SY.nh}));
   c.on('data',d=>syHostData(c,d).catch(()=>{sySay('Falha ao receber os dados. Gere outro QR Code.');syStop()}));
@@ -2541,15 +2548,20 @@ async function syHostData(c,d){if(!SY||SY.c!==c||!d||typeof d!=='object')return;
   if(!o||o.u!==ME()||!syEq(String(o.k||''),SY.tok)||!syEq(String(o.a||''),SY.nh)||typeof o.g!=='string'||o.g.length>40){SY.fail++;c.send({t:'no'});setTimeout(()=>{try{c.close()}catch{}},400);if(SY.fail>=3){sySay('🚫 Muitas tentativas inválidas. Gere outro QR Code.');syStop()}else{SY.c=null;sySay('Usuário ou senha não conferem. Tente de novo no celular.')}return}
   SY.auth=1;SY.busy=1;c.send({t:'ok',...await syJ(SY.key,{g:o.g})});sySay('🔐 Autenticado. Recebendo conversas…');return}
  if(!SY.auth)return;
- if(d.t==='sb'){if(!Number.isInteger(d.n)||d.n<1||d.n>6000||typeof d.iv!=='string'||d.iv.length>24)throw 0;SY.n=d.n;SY.z=d.z?1:0;SY.iv=d.iv;SY.ch=[];SY.sz=0;SY.got=0;return}
- if(d.t==='sd'){if(!SY.n||typeof d.d!=='string'||d.d.length>20000||d.i!==SY.got)throw 0;SY.ch.push(d.d);SY.sz+=d.d.length;SY.got++;if(SY.sz>70e6)throw 0;
+ if(d.t==='sa'){c.ak=Math.max(c.ak||0,+d.i||0);if(c.aw&&c.ak>=c.aw.n){const w=c.aw;c.aw=null;w.ok()}return}
+ if(d.t==='sg'){const w=SY.gw;SY.gw=null;if(w)w(1);return}
+ if(d.t==='sb'){if(SY.done)return;if(!Number.isInteger(d.n)||d.n<1||d.n>6000||typeof d.iv!=='string'||d.iv.length>24)throw 0;SY.n=d.n;SY.z=d.z?1:0;SY.iv=d.iv;SY.ch=[];SY.sz=0;SY.got=0;return}
+ if(d.t==='sd'){if(SY.done)return;if(!SY.n||typeof d.d!=='string'||d.d.length>20000||d.i!==SY.got)throw 0;SY.ch.push(d.d);SY.sz+=d.d.length;SY.got++;if(SY.sz>70e6)throw 0;
   if(SY.got%16===0||SY.got===SY.n)c.send({t:'sa',i:SY.got});
   sySay('Recebendo… '+Math.round(100*SY.got/SY.n)+'%');
   if(SY.got===SY.n)await syFinish(c)}}
 async function syFinish(c){let u8=await syDec(SY.key,{iv:SY.iv,d:SY.ch.join('')});if(SY.z)u8=await syZ(u8,0);
- const r=await syStore(JSON.parse(TD.decode(u8))),s=SY;s.done=1;c.send({t:'sf',n:r.n});setTimeout(()=>{if(SY===s)syStop()},1500);
- render();modal(`<h3>✅ Sincronização concluída</h3><p>${r.n} conversa(s) e ${r.m} mensagem(ns) do celular foram recebidas. A lista anterior foi substituída por esta.</p><button class="pri" data-a="phv">Ver conversas no smartphone</button><button data-a="x">Fechar</button>`)}
-async function syStore(o){if(!o||o.v!==1||!Array.isArray(o.c))throw 0;
+ const s=SY,r=await syStore(JSON.parse(TD.decode(u8)));s.done=1;c.send({t:'sf',n:r.n});c.ak=0;c.aw=null;sySay('Enviando as conversas do computador ao celular…');
+ let back=0;
+ try{await syUp(c,s.key,'pc',1);back=await new Promise(ok=>{s.gw=ok;setTimeout(()=>{if(s.gw===ok){s.gw=null;ok(0)}},90000)})}catch{}
+ setTimeout(()=>{if(SY===s)syStop()},800);
+ render();modal(`<h3>✅ Sincronização concluída</h3><p>${r.n} conversa(s) e ${r.m} mensagem(ns) do celular foram recebidas.</p><p>${back?'As conversas do computador foram enviadas ao celular.':'Não foi possível confirmar o envio ao celular. Sincronize de novo.'}</p>${syMgTxt(r.mg)}<button class="pri" data-a="phv">Ver conversas no smartphone</button><button data-a="x">Fechar</button>`)}
+async function syStore(o){if(!o||(o.v!==1&&o.v!==2)||!Array.isArray(o.c))throw 0;
  const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',img=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/,nm={};
  if(o.nm&&typeof o.nm==='object')for(const[k,v]of Object.entries(o.nm).slice(0,3000))if(okU(k))nm[k]=str(v,60);
  const cs=[];let m=0;
@@ -2566,10 +2578,51 @@ async function syStore(o){if(!o||o.v!==1||!Array.isArray(o.c))throw 0;
   const a=typeof c.a==='string'&&c.a.length<=40000&&img.test(c.a)?c.a:'';
   cs.push({k:str(c.k,60),t:str(c.t,80)||'Conversa',g:c.g?1:0,v:c.v?1:0,a,m:ms})}
  cs.sort((a,b)=>(b.m.at(-1)?.ts||0)-(a.m.at(-1)?.ts||0));
- const at=Date.now(),snap={v:1,at,nm,c:cs};
- await fput('phone-sync',new Blob([JSON.stringify(snap)],{type:'application/json'}));
- S.ph={at,n:cs.length,m};PHD=snap;save();return{n:cs.length,m}}
-function syPack(noimg){const c=[],nm={},nameOf=u=>{if(okU(u))nm[u]=u===ME()?(S.me.name||u):(S.contacts[u]?.name||u)};
+ const pc=o.dv==='pc',at=Date.now(),snap={v:1,at,nm,c:cs};
+ await fput(pc?'pc-sync':'phone-sync',new Blob([JSON.stringify(snap)],{type:'application/json'}));
+ const mg=syMerge(o.x);
+ if(pc){S.pc={at,n:cs.length,m};PHC.pc=snap}else{S.ph={at,n:cs.length,m};PHC.ph=snap}
+ save();return{n:cs.length,m,mg}}
+const SYCK=['name','bio','av','loc','tel','mail','sites','theme','mode','lay','col','skin','wp','tr','dict','nov','onl','rr','cw','hid','hu','fb','lp','stAud','fdH','aiCfg'],SYCS=['blocked','trust','circ','fmute'],SYIM=['av','wp'];
+const syJok=(v,n)=>{try{const j=JSON.stringify(v);return j!==undefined&&j.length<=n}catch{return false}};
+const syCfg=chk=>{const s={},o={};for(const k of SYCK){const v=S.me[k];if(v!==undefined&&(!chk||syJok(v,600000)))s[k]=v}for(const k of SYCS){const v=S[k];if(v&&typeof v==='object'&&(!chk||syJok(v,400000)))o[k]=v}return{s,o}};
+const syH=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const sySig=()=>syH(JSON.stringify(syCfg(0),(k,v)=>typeof v==='string'&&v.length>200?v.length+':'+v.slice(0,40)+v.slice(-40):v));
+function syTouch(){if(!S?.me)return;const g=S.sy??={t:0,g:0},s=sySig();if(s!==g.g){g.g=s;g.t=Date.now()}}
+const syMgTxt=g=>{if(!g)return'';const p=[];if(g.cfg)p.push('perfil e configurações');if(g.ct)p.push(g.ct+' contato(s)');if(g.gr)p.push(g.gr+' grupo(s)');if(g.sv)p.push(g.sv+' anotação(ões) salva(s)');if(g.gal)p.push(g.gal+' foto(s) da galeria');return p.length?`<p>Também atualizado neste aparelho: ${p.join(', ')}.</p>`:'<p>Perfil, configurações, contatos, grupos, anotações e galeria já estavam iguais.</p>'};
+function syX(noimg){syTouch();const cf=syCfg(1),ct={},gr=[];
+ for(const[k,v]of Object.entries(S.contacts).slice(0,3000)){if(!okU(k)||!v||typeof v!=='object')continue;const e={n:String(v.name||k).slice(0,60)};if(v.ok)e.o=1;if(!noimg&&typeof v.av==='string'&&v.av.length<=40000)e.a=v.av;ct[k]=e}
+ for(const ch of Object.values(S.chats)){if(!ch.g||ch.sv||ch.ia||ch.ad||ch.al||ch.left||!/^g-[A-Za-z0-9]{4,20}$/.test(ch.key))continue;gr.push({k:ch.key,n:ch.name,m:ch.members,a:ch.adm,ow:ch.own,mo:ch.mods,mu:ch.mut,b:ch.ban,cf:ch.cfg,d:ch.desc,v:ch.v||0,av:noimg?'':(ch.av||'')})}
+ const sv=(S.chats['#saved']?.msgs||[]).filter(m=>!m.sys&&!m.del&&!m.x&&typeof m.txt==='string'&&m.txt).slice(-1000).map(m=>({i:m.id,ts:m.ts,t:m.txt.slice(0,8000)}));
+ return{cfg:{t:S.sy.t,s:cf.s,o:cf.o},ct,gr:gr.slice(0,500),sv,gal:noimg?[]:(S.me.gal||[]).slice(0,MAXG).filter(g=>g&&typeof g.id==='string'&&typeof g.img==='string'&&g.img.length<2e6).map(g=>({i:g.id,ts:g.ts,g:g.img}))}}
+function syMerge(x){const g={cfg:0,ct:0,gr:0,sv:0,gal:0};if(!S||!x||typeof x!=='object')return g;syTouch();
+ const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',us=a=>Array.isArray(a)?[...new Set(a.filter(okU))].slice(0,50):[],cf=x.cfg;
+ if(cf&&typeof cf==='object'&&cf.s&&typeof cf.s==='object'&&Number.isFinite(cf.t)&&cf.t>(S.sy?.t||0)){
+  for(const k of SYCK){if(!(k in cf.s)){if(k!=='name')delete S.me[k];continue}let v=cf.s[k];
+   if(SYIM.includes(k)){v=typeof v==='string'&&v.length<=600000?okImg(v):'';if(!v){delete S.me[k];continue}}else if(!syJok(v,600000))continue;
+   S.me[k]=v}
+  const o=cf.o&&typeof cf.o==='object'?cf.o:{};
+  for(const k of SYCS){const v=o[k];if(!v||typeof v!=='object'||Array.isArray(v)||!syJok(v,400000))continue;S[k]=JSON.parse(JSON.stringify(v))}
+  S.circ??={};CIRD.forEach(([id,n])=>S.circ[id]??={id,name:n,m:[]});
+  S.sy={t:cf.t,g:sySig()};setTheme(S.me.theme,S.me.mode);applyLay();applyCol(S.me.col);g.cfg=1}
+ if(x.ct&&typeof x.ct==='object')for(const[k,v]of Object.entries(x.ct).slice(0,3000)){if(!okU(k)||k===ME()||!v||typeof v!=='object')continue;
+  const l=S.contacts[k],a=typeof v.a==='string'&&v.a.length<=40000?okImg(v.a):'';
+  if(!l){S.contacts[k]={name:str(v.n,60)||k,...(v.o?{ok:1}:{}),...(a?{av:a}:{})};g.ct++}
+  else{if(v.o&&!l.ok){l.ok=1;g.ct++}if(!l.av&&a)l.av=a}}
+ if(Array.isArray(x.gr))for(const r of x.gr.slice(0,500)){if(!r||typeof r!=='object'||!/^g-[A-Za-z0-9]{4,20}$/.test(r.k||''))continue;
+  const m=us(r.m);if(!m.includes(ME()))continue;
+  const meta={name:str(r.n,40),members:m,adm:us(r.a),own:okU(r.ow||'')?r.ow:m[0],mods:us(r.mo),mut:us(r.mu),ban:us(r.b),cfg:r.cf&&typeof r.cf==='object'&&!Array.isArray(r.cf)&&syJok(r.cf,2000)?JSON.parse(JSON.stringify(r.cf)):{},desc:str(r.d,300),av:typeof r.av==='string'&&r.av.length<=40000?okImg(r.av):'',v:Number.isFinite(r.v)?r.v:0};
+  if(!meta.name)continue;
+  const l=S.chats[r.k];
+  if(!l){S.chats[r.k]={key:r.k,g:1,...meta,msgs:[{id:uid(),from:ME(),ts:Date.now(),sys:1,txt:`👥 Grupo “${meta.name}” sincronizado de outro aparelho`}]};g.gr++}
+  else if(l.g&&!l.sv&&!l.left&&meta.v>(l.v||0)){Object.assign(l,meta);g.gr++}}
+ if(Array.isArray(x.sv)&&x.sv.length){const have=new Set((S.chats['#saved']?.msgs||[]).map(m=>m.id)),add=[];
+  for(const m of x.sv.slice(-1000)){if(!m||typeof m.i!=='string'||m.i.length>60||have.has(m.i)||typeof m.t!=='string'||!m.t||!Number.isFinite(m.ts))continue;have.add(m.i);add.push({id:m.i,from:ME(),ts:m.ts,ack:{},txt:m.t.slice(0,8000)})}
+  if(add.length){const c=savedChat();c.msgs.push(...add);c.msgs.sort((a,b)=>a.ts-b.ts);g.sv=add.length}}
+ if(Array.isArray(x.gal)){S.me.gal??=[];const have=new Set(S.me.gal.map(p=>p.id));
+  for(const p of x.gal.slice(0,MAXG)){if(S.me.gal.length>=MAXG)break;if(!p||typeof p.i!=='string'||p.i.length>60||have.has(p.i)||typeof p.g!=='string'||p.g.length>=2e6||!okImg(p.g))continue;have.add(p.i);S.me.gal.push({id:p.i,img:p.g,ts:+p.ts||Date.now()});g.gal++}}
+ return g}
+function syPack(noimg,dv){const c=[],nm={},nameOf=u=>{if(okU(u))nm[u]=u===ME()?(S.me.name||u):(S.contacts[u]?.name||u)};
  for(const ch of Object.values(S.chats)){if(ch.ia||ch.ad||ch.al)continue;
   const ms=[];
   for(const m of ch.msgs.slice(-3000)){const e={i:m.id,f:m.from,ts:m.ts};
@@ -2584,16 +2637,19 @@ function syPack(noimg){const c=[],nm={},nameOf=u=>{if(okU(u))nm[u]=u===ME()?(S.m
    ms.push(e)}
   if(ch.g)(ch.members||[]).forEach(nameOf);
   c.push({k:ch.key,t:ch.sv?'Anotações salvas':ttl(ch),g:ch.g?1:0,v:ch.sv?1:0,a:(ch.g?ch.av:S.contacts[ch.key]?.av)||'',m:ms})}
- return{v:1,nm,c}}
+ return{v:2,dv,nm,c,x:syX(noimg)}}
 function syGuestAsk(s){SYG=s;if(s.u!==ME())return warn('Este QR Code é do usuário @'+esc(s.u)+', mas este aparelho está com @'+esc(ME())+'. Entre na mesma conta nos dois aparelhos.');
- modal(syForm('📱 Enviar conversas ao computador','Confirme seu usuário e senha. Eles precisam ser os mesmos do computador.','dsyggo','Enviar conversas'))}
+ modal(syForm('📱 Sincronizar com o computador','Confirme seu usuário e senha. Eles precisam ser os mesmos do computador.','dsyggo','Sincronizar'))}
 async function syGuestGo(){const s=SYG;if(!s)return;const u=clean($('#syu').value),pw=$('#syp').value;
  if(u!==ME()||u!==s.u)return err('Usuário incorreto');
  if(!pw)return err('Informe a senha');
  err('Verificando…');if(!await syPw(pw))return err('Senha incorreta');
  err('');syGuestRun(s,await syKey(pw,ME()))}
-function syGuestRun(s,key){let fin=0,pe,to=0;
- const fail=t=>{if(fin)return;fin=1;clearTimeout(to);sySay('');err(t);try{pe?.destroy()}catch{}};
+function syGuestRun(s,key){let fin=0,pe,to=0,rt=0,rx=null,sent=0;
+ const fail=t=>{if(fin)return;fin=1;clearTimeout(to);clearTimeout(rt);sySay('');err(t);try{pe?.destroy()}catch{}};
+ const done=r=>{if(fin)return;fin=1;clearTimeout(to);clearTimeout(rt);setTimeout(()=>{try{pe.destroy()}catch{}},1500);render();
+  modal(`<h3>✅ Sincronização concluída</h3><p>${sent} conversa(s) deste celular foram enviadas ao computador.</p>${r?`<p>${r.n} conversa(s) e ${r.m} mensagem(ns) do computador foram recebidas.</p>${syMgTxt(r.mg)}<button class="pri" data-a="pcv">Ver conversas no computador</button>`:'<p>O computador não devolveu os dados dele. Sincronize de novo.</p>'}<button data-a="x">Fechar</button>`)};
+ const arm=()=>{clearTimeout(rt);rt=setTimeout(()=>done(null),30000)};
  to=setTimeout(()=>fail('Não foi possível conectar ao computador. Confira se o QR Code ainda está na tela.'),25000);
  try{pe=new Peer({config:ICE})}catch{return fail('Não foi possível iniciar a conexão.')}
  sySay('Conectando ao computador…');
@@ -2605,44 +2661,55 @@ function syGuestRun(s,key){let fin=0,pe,to=0;
    try{
     if(d.t==='ch'&&!c.au&&typeof d.n==='string'&&d.n.length===22){c.au=1;clearTimeout(to);c.send({t:'au',...await syJ(key,{u:ME(),k:s.tok,a:d.n,g})})}
     else if(d.t==='no')fail('O computador recusou: o usuário ou a senha não conferem com os do computador.');
-    else if(d.t==='ok'&&!ok){const r=await syP(key,d);if(r.g!==g)return fail('Não foi possível confirmar a identidade do computador.');ok=1;sySay('🔐 Autenticado. Preparando conversas…');await syUp(c,key)}
+    else if(d.t==='ok'&&!ok){const r=await syP(key,d);if(r.g!==g)return fail('Não foi possível confirmar a identidade do computador.');ok=1;sySay('🔐 Autenticado. Preparando dados…');await syUp(c,key,'ph',0)}
     else if(d.t==='sa'){c.ak=Math.max(c.ak||0,+d.i||0);if(c.aw&&c.ak>=c.aw.n){const w=c.aw;c.aw=null;w.ok()}}
-    else if(d.t==='sf'&&ok){fin=1;clearTimeout(to);try{pe.destroy()}catch{}modal(`<h3>✅ Conversas enviadas</h3><p>${+d.n||0} conversa(s) deste celular foram sincronizadas com o computador. A cada sincronização, a lista no computador é refeita do zero com a versão atual do celular.</p><button class="pri" data-a="x">Fechar</button>`)}
+    else if(d.t==='sf'&&ok&&!c.sf){c.sf=1;sent=+d.n||0;sySay('Recebendo os dados do computador…');arm()}
+    else if(d.t==='sb'&&c.sf&&!rx){if(!Number.isInteger(d.n)||d.n<1||d.n>6000||typeof d.iv!=='string'||d.iv.length>24)throw 0;rx={n:d.n,z:d.z?1:0,iv:d.iv,ch:[],sz:0,got:0};arm()}
+    else if(d.t==='sd'&&rx){if(typeof d.d!=='string'||d.d.length>20000||d.i!==rx.got)throw 0;rx.ch.push(d.d);rx.sz+=d.d.length;rx.got++;if(rx.sz>70e6)throw 0;arm();
+     if(rx.got%16===0||rx.got===rx.n)c.send({t:'sa',i:rx.got});
+     sySay('Recebendo do computador… '+Math.round(100*rx.got/rx.n)+'%');
+     if(rx.got===rx.n){const q=rx;rx=null;clearTimeout(rt);let u8=await syDec(key,{iv:q.iv,d:q.ch.join('')});if(q.z)u8=await syZ(u8,0);const r=await syStore(JSON.parse(TD.decode(u8)));c.send({t:'sg'});done(r)}}
    }catch{fail('Falha durante a sincronização.')}})})}
-async function syUp(c,key){let j=JSON.stringify(syPack(0));if(j.length>40e6)j=JSON.stringify(syPack(1));
+async function syUp(c,key,dv,fin){let j=JSON.stringify(syPack(0,dv));if(j.length>40e6)j=JSON.stringify(syPack(1,dv));
  let u8=TE.encode(j),z=0;
  if(typeof CompressionStream==='function'){try{u8=await syZ(u8,1);z=1}catch{}}
  const e=await syEnc(key,u8),n=Math.ceil(e.d.length/12000),need=k=>new Promise((ok,no)=>{if((c.ak||0)>=k)return ok();const t=setTimeout(()=>{c.aw=null;no(new Error('t'))},30000);c.aw={n:k,ok:()=>{clearTimeout(t);ok()},no:x=>{clearTimeout(t);no(x)}}});
  c.send({t:'sb',n,z,iv:e.iv});
- for(let i=0;i<n;i++){c.send({t:'sd',i,d:e.d.slice(i*12000,(i+1)*12000)});if((i+1)%16===0&&i+1<n)await need(i+1);sySay('Enviando… '+Math.round(100*(i+1)/n)+'%')}}
-function phDraw(){const b=$('#phb');if(!b)return;b.hidden=!S.ph;const n=$('#phn');if(n)n.textContent=S.ph?S.ph.n:''}
-async function phLoad(){if(PHD&&PHD.at===S.ph?.at)return PHD;const b=await fget('phone-sync').catch(()=>null);if(!b)return null;try{PHD=JSON.parse(await b.text())}catch{return null}return PHD}
-function phModal(h){modal(h);$('#mo .md')?.classList.add('phw')}
+ for(let i=0;i<n;i++){c.send({t:'sd',i,d:e.d.slice(i*12000,(i+1)*12000)});if((i+1)%16===0&&i+1<n)await need(i+1);sySay('Enviando… '+Math.round(100*(i+1)/n)+'%')}
+ if(fin)await need(n)}
+const PHK={ph:{f:'phone-sync',t:'📱 Conversas no smartphone',w:'celular'},pc:{f:'pc-sync',t:'💻 Conversas no computador',w:'computador'}};
+function phDraw(){for(const[k,b,n]of[['ph','phb','phn'],['pc','pcb','pcn']]){const e=$('#'+b);if(!e)continue;e.hidden=!S[k];const x=$('#'+n);if(x)x.textContent=S[k]?S[k].n:''}}
+async function phLoad(k){if(PHC[k]&&PHC[k].at===S[k]?.at)return PHC[k];const b=await fget(PHK[k].f).catch(()=>null);if(!b)return null;try{PHC[k]=JSON.parse(await b.text())}catch{return null}return PHC[k]}
+const phRm=()=>{$('#phov')?.remove()};
+const phFrame=(t,a,s,b,f,l)=>`<div class="pvh"><button data-a="${a}" data-s="${s}" title="Voltar" aria-label="Voltar">←</button>${t}</div><div class="pvb${l?' l':''}">${b}</div>${f?`<div class="pvf">${f}</div>`:''}`;
+function phHost(h){let o=$('#phov');if(!o){o=document.createElement('div');o.id='phov';$('.side').appendChild(o);history.pushState({ph:1},'')}o.innerHTML=h}
 const phLast=c=>{const m=[...c.m].reverse().find(x=>!x.s);return m?(m.d?'🚫 Mensagem apagada':m.o?'👁 Visualização única':m.t?m.t.slice(0,60):m.g?'📷 Foto':m.a?'📎 '+m.a.n:''):''};
-async function phOpen(){phModal('<p class="dim">Carregando…</p>');const d=await phLoad();
- if(!d)return phModal('<h3>📱 Conversas no smartphone</h3><p class="dim">Nenhuma sincronização feita ainda.</p><button class="pri" data-a="dsy">🔄 Sincronizar</button>');
- phModal(`<h3>📱 Conversas no smartphone</h3><p class="dim" style="font-size:14px">Sincronizado em ${dt(d.at)} · somente leitura. Cada nova sincronização substitui esta lista.</p>${d.c.length?d.c.map((c,i)=>`<div class="it" data-a="phc" data-i="${i}">${av(c.a,c.t)}<div><b>${esc(c.t)}</b><small>${esc(phLast(c))}</small></div><small>${c.m.length?dt(c.m.at(-1).ts):''}</small></div>`).join(''):'<p class="dim">Nenhuma conversa foi enviada.</p>'}<button data-a="dsy">🔄 Sincronizar de novo</button>`)}
-async function phChat(i){const d=await phLoad(),c=d?.c[i];if(!c)return;const nm=u=>u===ME()?'Você':d.nm[u]||u;
+async function phOpen(k){k=PHK[k]?k:'ph';const K=PHK[k];if(!$('#mo').hidden)act.x();phHost(phFrame(`<b>${K.t}</b>`,'phx',k,'<p class="dim">Carregando…</p>','',1));const d=await phLoad(k);if(!$('#phov'))return;
+ if(!d)return phHost(phFrame(`<b>${K.t}</b>`,'phx',k,'<p class="dim">Nenhuma sincronização feita ainda.</p>','<button class="pri" data-a="dsy">🔄 Sincronizar</button>',1));
+ phHost(phFrame(`<b>${K.t}</b>`,'phx',k,`<p class="dim" style="font-size:14px">Sincronizado em ${dt(d.at)} · somente leitura. Cada nova sincronização substitui esta lista.</p>${d.c.length?d.c.map((c,i)=>`<div class="it" data-a="phc" data-s="${k}" data-i="${i}">${av(c.a,c.t)}<div><b>${esc(c.t)}</b><small>${esc(phLast(c))}</small></div><small>${c.m.length?dt(c.m.at(-1).ts):''}</small></div>`).join(''):'<p class="dim">Nenhuma conversa foi enviada.</p>'}`,'<button data-a="dsy">🔄 Sincronizar de novo</button>',1))}
+async function phChat(i,k){k=PHK[k]?k:'ph';const K=PHK[k],d=await phLoad(k),c=d?.c[i];if(!c||!$('#phov'))return;const nm=u=>u===ME()?'Você':d.nm[u]||u;
  const body=c.m.map(m=>{if(m.s)return`<div class="sys">${esc(m.t||'')}</div>`;const mine=m.f===ME();let b;
   if(m.d)b='<i class="dim">🚫 Mensagem apagada</i>';
   else if(m.o)b='<i class="dim">👁 Visualização única</i>';
-  else b=(m.g?`<img src="${esc(m.g)}" data-a="zoom">`:'')+(m.a?`<div>📎 ${esc(m.a.n)}${m.a.z?' · '+fmt(m.a.z):''}<br><small class="dim">O arquivo continua no celular</small></div>`:'')+rich(m.t||'')+lpH({txt:m.t});
+  else b=(m.g?`<img src="${esc(m.g)}" data-a="zoom">`:'')+(m.a?`<div>📎 ${esc(m.a.n)}${m.a.z?' · '+fmt(m.a.z):''}<br><small class="dim">O arquivo continua no ${K.w}</small></div>`:'')+rich(m.t||'')+lpH({txt:m.t});
   return`<div class="m ${mine?'me':''}">${!mine&&c.g?`<div class="nm">${esc(nm(m.f))}</div>`:''}${b}<small>${dt(m.ts)}</small></div>`}).join('');
- phModal(`<div class="phh"><button data-a="phbk" title="Voltar" aria-label="Voltar">←</button>${av(c.a,c.t)}<b>${esc(c.t)}</b></div><div class="phm">${body||'<p class="dim">Sem mensagens.</p>'}</div>`);
- const md=$('#mo .md');if(md)md.scrollTop=md.scrollHeight}
+ phHost(phFrame(`${av(c.a,c.t)}<b>${esc(c.t)}</b>`,'phbk',k,body||'<p class="dim">Sem mensagens.</p>','',0));
+ const e=$('#phov .pvb');if(e)e.scrollTop=e.scrollHeight}
 Object.assign(act,{
  lpo(b){const u=b.dataset.u;if(ytId(u))return ytOpen(u);window.open(u,'_blank','noopener,noreferrer')},
  ytx(b){const v=b.closest('.vbox');v.classList.toggle('big');b.textContent=v.classList.contains('big')?'⤡':'⤢'},
  yto(b){window.open(b.closest('.vbox').dataset.u,'_blank','noopener,noreferrer')},
- dsy(){const mb=matchMedia('(max-width:720px)').matches||isTouch();modal(`<h3>🔄 Sincronizar conversas</h3><p class="dim" style="font-size:15px">Leve as conversas do celular para o computador. Os dois aparelhos precisam estar com o mesmo usuário e a mesma senha, conferidos nos dois lados.</p>${mb?'':'<button class="pri" data-a="dsyh">💻 Computador: mostrar QR Code</button>'}${mb?'<button class="pri" data-a="dsyg">📱 Celular: escanear QR Code</button>':''}${S.ph?`<p class="dim" style="font-size:14px">Última sincronização: ${dt(S.ph.at)} · ${S.ph.n} conversa(s) do celular.</p>`:''}<p id="er" class="er"></p>`)},
- dsyh(){modal(syForm('💻 Receber conversas do celular','Confirme seu usuário e senha para gerar o QR Code.','dsyhg','Gerar QR Code'))},
+ dsy(){const mb=matchMedia('(max-width:720px)').matches||isTouch(),l=S.ph||S.pc;modal(`<h3>🔄 Sincronizar tudo</h3><p class="dim" style="font-size:15px">Sincroniza celular e computador nos dois sentidos: perfil, configurações, contatos, grupos, anotações salvas e galeria são combinados nos dois aparelhos. As conversas de cada aparelho ficam disponíveis no outro, em “Conversas no computador” (no celular) e “Conversas no smartphone” (no computador). Os dois aparelhos precisam estar com o mesmo usuário e a mesma senha, conferidos nos dois lados.</p>${mb?'':'<button class="pri" data-a="dsyh">💻 Computador: mostrar QR Code</button>'}${mb?'<button class="pri" data-a="dsyg">📱 Celular: escanear QR Code</button>':''}${l?`<p class="dim" style="font-size:14px">Última sincronização: ${dt(l.at)} · ${l.n} conversa(s) ${S.ph?'do celular':'do computador'}.</p>`:''}<p id="er" class="er"></p>`)},
+ dsyh(){modal(syForm('💻 Sincronizar com o celular','Confirme seu usuário e senha para gerar o QR Code.','dsyhg','Gerar QR Code'))},
  dsyhg(){syHostGo()},
  dsyg(){act.qrscan()},
  dsyggo(){syGuestGo()},
  dsycx(){syStop();act.x()},
- phv(){phOpen()},
- phc(b){phChat(+b.dataset.i)},
- phbk(){phOpen()}
+ phv(){phOpen('ph')},
+ pcv(){phOpen('pc')},
+ phc(b){phChat(+b.dataset.i,b.dataset.s)},
+ phbk(b){phOpen(b.dataset.s)},
+ phx(){if(history.state?.ph===1)history.back();else phRm()}
 });
 const dsyX=act.x;act.x=function(...a){if(SY&&!SY.busy&&$('#sys'))syStop();return dsyX.apply(this,a)};
 const TELAPI='';
